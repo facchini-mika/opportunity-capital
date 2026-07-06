@@ -113,7 +113,7 @@ export default function Calculator({ presets }) {
               <div className="result-label">NPV @ 3%</div>
             </div>
             <div className="result-cell">
-              <div className="v">{result.payback ? `${result.payback} yrs` : '—'}</div>
+              <div className="v">{result.payback ? `${result.payback} yrs` : 'n/a'}</div>
               <div className="result-label">Payback</div>
             </div>
             <div className="result-cell">
@@ -123,15 +123,15 @@ export default function Calculator({ presets }) {
           </div>
           <ResponsiveContainer width="100%" height={230}>
             <ComposedChart data={result.chart} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e8edf0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
               <XAxis dataKey="year" tick={{ fontSize: 12 }}
                 label={{ value: 'year', fontSize: 11.5, position: 'insideBottom', offset: -2 }} />
               <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => fmtUSD(v)} />
               <Legend wrapperStyle={{ fontSize: 13 }} />
-              <ReferenceLine y={0} stroke="#c3ced6" />
-              <Bar dataKey="Cash flow" fill="#0e7c7b" radius={[2, 2, 0, 0]} />
-              <Line dataKey="Cumulative" stroke="#e08e2b" strokeWidth={2.2} dot={false} />
+              <ReferenceLine y={0} stroke="#c9cdce" />
+              <Bar dataKey="Cash flow" fill="#168376" radius={[2, 2, 0, 0]} />
+              <Line dataKey="Cumulative" stroke="#f2a33c" strokeWidth={2.2} dot={false} />
             </ComposedChart>
           </ResponsiveContainer>
         </div>

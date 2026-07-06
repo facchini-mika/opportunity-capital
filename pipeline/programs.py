@@ -6,8 +6,8 @@ Directory names are real workforce training programs, taken from the
 
 Impact figures exist ONLY for the four programs discussed publicly by
 Opportunity Insights / in published evaluations. All earnings trajectories
-are simulated illustrations calibrated to those publicly cited magnitudes —
-they are NOT real program data. See methods.md / the Methods tab.
+are simulated illustrations calibrated to those publicly cited magnitudes;
+they are NOT real program data. See the Methods tab.
 """
 
 # Real program names from the lecture slide (Source: Workforce Almanac)

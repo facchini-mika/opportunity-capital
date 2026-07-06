@@ -35,8 +35,8 @@ export default function Methods() {
           latent ability, and individual earnings growth (<code>pipeline/simulate.py</code>).
           Programs enroll lower-earning workers; a known treatment effect is added to
           participants’ earnings. Digital twins are then found by nearest-neighbor
-          matching — exact on sex, race, and city, nearest on age and prior 3-year
-          earnings — mirroring the variables Opportunity Insights describes. Because the
+          matching (exact on sex, race, and city; nearest on age and prior 3-year
+          earnings), mirroring the variables Opportunity Insights describes. Because the
           true effect is known by construction, the Digital Twin Lab can show both that
           matching recovers it under selection-on-observables and how estimates become
           biased once unobserved confounding is switched on.
@@ -47,7 +47,7 @@ export default function Methods() {
           Standard end-of-year cash flows: the investor pays the non-braided share of
           program cost at t=0 and receives (earnings gain × effective tax rate) annually
           over the horizon. IRR is solved by bisection; NPV uses a 3% discount rate.
-          Cited IRRs from the talk are shown for reference — exact underlying assumptions
+          Cited IRRs from the talk are shown for reference. Exact underlying assumptions
           (payment timing, ramp-up, decay) are unpublished, so computed and cited values
           differ slightly.
         </p>
@@ -55,15 +55,15 @@ export default function Methods() {
         <h2>Sources</h2>
         <ul>
           <li>R. Chetty, “Opportunity Markets” presentation (2026); Harvard EC50 lecture materials.</li>
-          <li>Chetty, Katz, Noray, Porter, Reisinger (2025) — Year Up / digital-twins validation.</li>
+          <li>Chetty, Katz, Noray, Porter, Reisinger (2025): Year Up / digital-twins validation.</li>
           <li>Fein &amp; Hamadyk (PACE/Year Up RCT); Hendra et al. (2016, WorkAdvance); Roder &amp; Elliott (2021, Project QUEST).</li>
-          <li>Workforce Almanac, Harvard Project on Workforce — program directory.</li>
+          <li>Workforce Almanac, Harvard Project on Workforce: program directory.</li>
           <li>Public data: <a href="https://opportunityinsights.org/data/" target="_blank" rel="noreferrer">opportunityinsights.org/data</a>.</li>
         </ul>
 
         <h2>About</h2>
         <p>
-          Built by <b>Mika Facchini</b> — Computer Science &amp; Business Administration
+          Built by <b>Mika Facchini</b>, Computer Science &amp; Business Administration
           student (Munich University of Applied Sciences, class rank 1/82) and Spring 2026
           visiting student at Harvard, where EC50 (<i>Big Data for Economic and Social
           Problems</i>) introduced me to this research agenda. I built this dashboard to

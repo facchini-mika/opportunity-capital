@@ -9,7 +9,7 @@ investors). Not affiliated with or endorsed by Opportunity Insights.
 
 | Tab | Content |
 |---|---|
-| **Program Explorer** | Compare evaluated programs (Year Up, Per Scholas, Project QUEST, WGU): earnings trajectories vs. matched digital twins, value-added, vintage and site-level effects — plus the wider landscape of real programs from the Workforce Almanac. |
+| **Program Explorer** | Compare evaluated programs (Year Up, Per Scholas, Project QUEST, WGU): earnings trajectories vs. matched digital twins, value-added, vintage and site-level effects, plus the wider landscape of real programs from the Workforce Almanac. |
 | **Digital Twin Lab** | The matching method, run for real on a simulated population with known ground truth: pick a participant, see their twins; see when matching recovers the truth and how unobserved confounding biases it. |
 | **Returns Calculator** | The Opportunity Capital financing arithmetic: investment → earnings gain → incremental taxes → investor dividend. Presets for the federal, Missouri, philanthropy-braiding, and WGU+Pell scenarios; live IRR/NPV/payback. |
 | **Methods & About** | What is real vs. simulated, simulation design, sources. |
@@ -18,7 +18,7 @@ investors). Not affiliated with or endorsed by Opportunity Insights.
 
 Program names are real (Workforce Almanac). Headline impact figures come from published
 RCTs and publicly cited Opportunity Insights results. **All individual-level earnings
-trajectories are simulated** — the real data lives in restricted tax records — and are
+trajectories are simulated** (the real data lives in restricted tax records) and are
 calibrated to the published magnitudes and labeled as such throughout.
 
 ## Architecture

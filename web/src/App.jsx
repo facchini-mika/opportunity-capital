@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import Overview from './tabs/Overview.jsx'
 import ProgramExplorer from './tabs/ProgramExplorer.jsx'
 import TwinLab from './tabs/TwinLab.jsx'
 import Calculator from './tabs/Calculator.jsx'
 import Methods from './tabs/Methods.jsx'
 
 const TABS = [
+  { id: 'overview', label: 'Overview' },
   { id: 'programs', label: 'Program Explorer' },
   { id: 'twins', label: 'Digital Twin Lab' },
   { id: 'returns', label: 'Returns Calculator' },
@@ -12,7 +14,7 @@ const TABS = [
 ]
 
 export default function App() {
-  const [tab, setTab] = useState('programs')
+  const [tab, setTab] = useState('overview')
   const [data, setData] = useState(null)
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function App() {
       <div className="header">
         <h1>Opportunity Capital Explorer</h1>
         <p>
-          Measuring and financing the impact of workforce-training programs — program
+          Measuring and financing the impact of workforce-training programs: program
           comparison, digital-twins matching, and investor returns
         </p>
         <nav className="tabs">
@@ -48,6 +50,7 @@ export default function App() {
           <p style={{ color: 'var(--muted)' }}>Loading data…</p>
         ) : (
           <>
+            {tab === 'overview' && <Overview onNavigate={setTab} />}
             {tab === 'programs' && <ProgramExplorer data={data.programs} />}
             {tab === 'twins' && <TwinLab data={data.twinlab} />}
             {tab === 'returns' && <Calculator presets={data.presets} />}

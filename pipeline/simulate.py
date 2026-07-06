@@ -4,7 +4,7 @@ We simulate a labor market with a KNOWN ground-truth treatment effect,
 then estimate that effect using nearest-neighbor matching on the same
 characteristics Opportunity Insights describes (age, sex, race, location,
 prior earnings history). Because the truth is known by construction, the
-dashboard can show when matching recovers it — and when unobserved
+dashboard can show when matching recovers it, and when unobserved
 confounding breaks it.
 
 All output is illustrative simulated data, calibrated to magnitudes cited
