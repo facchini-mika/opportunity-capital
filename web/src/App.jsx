@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react'
+import ProgramExplorer from './tabs/ProgramExplorer.jsx'
+import TwinLab from './tabs/TwinLab.jsx'
+import Calculator from './tabs/Calculator.jsx'
+import Methods from './tabs/Methods.jsx'
+
+const TABS = [
+  { id: 'programs', label: 'Program Explorer' },
+  { id: 'twins', label: 'Digital Twin Lab' },
+  { id: 'returns', label: 'Returns Calculator' },
+  { id: 'methods', label: 'Methods & About' },
+]
+
+export default function App() {
+  const [tab, setTab] = useState('programs')
+  const [data, setData] = useState(null)
+
+  useEffect(() => {
+    Promise.all(
+      ['programs', 'twinlab', 'presets'].map((f) =>
+        fetch(`/data/${f}.json`).then((r) => r.json()),
+      ),
+    ).then(([programs, twinlab, presets]) => setData({ programs, twinlab, presets }))
+  }, [])
+
+  return (
+    <>
+      <div className="header">
+        <h1>Opportunity Capital Explorer</h1>
+        <p>
+          Measuring and financing the impact of workforce-training programs — program
+          comparison, digital-twins matching, and investor returns
+        </p>
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={`tab ${tab === t.id ? 'active' : ''}`}
+              onClick={() => setTab(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+      <div className="main">
+        {!data ? (
+          <p style={{ color: 'var(--muted)' }}>Loading data…</p>
+        ) : (
+          <>
+            {tab === 'programs' && <ProgramExplorer data={data.programs} />}
+            {tab === 'twins' && <TwinLab data={data.twinlab} />}
+            {tab === 'returns' && <Calculator presets={data.presets} />}
+            {tab === 'methods' && <Methods />}
+          </>
+        )}
+      </div>
+    </>
+  )
+}

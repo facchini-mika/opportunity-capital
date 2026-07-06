@@ -1,0 +1,58 @@
+[
+ {
+  "id": "federal",
+  "name": "Federal income tax",
+  "description": "Year Up-style program financed by recycling incremental federal income taxes.",
+  "investment": 10000,
+  "philanthropyShare": 0.0,
+  "pellPerYear": 0,
+  "pellYears": 0,
+  "earningsGain": 9000,
+  "taxRate": 0.167,
+  "horizon": 20,
+  "citedIRR": 13.8,
+  "computedIRR": 13.9
+ },
+ {
+  "id": "missouri",
+  "name": "Missouri state + sales tax",
+  "description": "Same program, financed from Missouri state income tax plus sales tax on ~half of marginal earnings.",
+  "investment": 10000,
+  "philanthropyShare": 0.0,
+  "pellPerYear": 0,
+  "pellYears": 0,
+  "earningsGain": 9000,
+  "taxRate": 0.1,
+  "horizon": 20,
+  "citedIRR": 7.6,
+  "computedIRR": 6.4
+ },
+ {
+  "id": "braided",
+  "name": "Philanthropy braiding",
+  "description": "Philanthropy funds 1/3 upfront; private investor funds 2/3 and receives the full tax dividend.",
+  "investment": 10000,
+  "philanthropyShare": 0.3333333333333333,
+  "pellPerYear": 0,
+  "pellYears": 0,
+  "earningsGain": 9000,
+  "taxRate": 0.1,
+  "horizon": 20,
+  "citedIRR": 12.5,
+  "computedIRR": 12.1
+ },
+ {
+  "id": "wgu-pell",
+  "name": "WGU + Pell (Utah)",
+  "description": "WGU degree: Pell grants cover ~$8k over two years, investor covers the rest; Utah state taxes repay.",
+  "investment": 16500,
+  "philanthropyShare": 0.0,
+  "pellPerYear": 4000,
+  "pellYears": 2,
+  "earningsGain": 15000,
+  "taxRate": 0.067,
+  "horizon": 20,
+  "citedIRR": 11.7,
+  "computedIRR": 10.1
+ }
+]
