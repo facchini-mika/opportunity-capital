@@ -35,8 +35,9 @@ DIRECTORY = [
 ]
 
 # Programs with publicly cited impact estimates. Sources:
-#  - Year Up / WGU figures: R. Chetty, "Opportunity Markets" talk (2026);
-#    Chetty, Katz, Noray, Porter, Reisinger (2025); PACE/YearUp RCT (2014 cohort).
+#  - Year Up / WGU figures: "Opportunity Markets" presentation, Opportunity
+#    Capital, December 2025; Chetty, Fogel, Katz, Noray, Porter, Reisinger
+#    (2025); PACE/YearUp RCT (2014 cohort).
 #  - Per Scholas: WorkAdvance RCT (MDRC); Project QUEST: 11-year RCT follow-up.
 # "gain" = approx. steady-state annual earnings impact (USD/yr),
 # "dip" = program-year earnings dip, "cost" = upfront cost per participant.
@@ -46,8 +47,8 @@ EVALUATED = {
         sector="IT & financial operations",
         model="1-year sectoral training + corporate internship",
         cost=10_000, gain=9_000, dip=-4_000, start_year=2014,
-        evidence="Randomized trial (2014) linked to tax records; digital-twins estimates 2008–2018",
-        source="Chetty, Katz, Noray, Porter, Reisinger (2025); Opportunity Markets talk",
+        evidence="PACE randomized trial (2014) linked to tax records; digital-twins estimates 2008–2018",
+        source="Chetty, Fogel, Katz, Noray, Porter, Reisinger (2025)",
         # Vintage effects cited in the talk: ~$3k (2008) rising to ~$12k (2018)
         vintages={2008: 3_000, 2010: 4_500, 2012: 6_500, 2014: 9_000, 2016: 10_500, 2018: 12_000},
         sites={"Site A": {2010: 4_000, 2012: 6_500, 2014: 9_500, 2016: 11_500, 2018: 13_500},
@@ -77,7 +78,7 @@ EVALUATED = {
         model="Accredited online degrees; Pell-eligible",
         cost=16_500, gain=15_000, dip=-3_000, start_year=2015,
         evidence="Digital-twins matching estimates cited for selected degree programs",
-        source="Opportunity Markets talk (2026)",
+        source="Opportunity Capital presentation (December 2025)",
         vintages=None, sites=None,
     ),
 }

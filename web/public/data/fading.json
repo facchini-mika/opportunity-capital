@@ -1,0 +1,186 @@
+{
+ "source": "Chetty, Grusky, Hell, Hendren, Manduca, Narang (Science 2017), Online Data Table 1",
+ "url": "https://opportunityinsights.org/paper/the-fading-american-dream/",
+ "series": [
+  {
+   "cohort": 1940,
+   "absMobility": 91.5
+  },
+  {
+   "cohort": 1941,
+   "absMobility": 89.1
+  },
+  {
+   "cohort": 1942,
+   "absMobility": 89.6
+  },
+  {
+   "cohort": 1943,
+   "absMobility": 88.8
+  },
+  {
+   "cohort": 1944,
+   "absMobility": 89.9
+  },
+  {
+   "cohort": 1945,
+   "absMobility": 86.4
+  },
+  {
+   "cohort": 1946,
+   "absMobility": 85.8
+  },
+  {
+   "cohort": 1947,
+   "absMobility": 84.0
+  },
+  {
+   "cohort": 1948,
+   "absMobility": 82.1
+  },
+  {
+   "cohort": 1949,
+   "absMobility": 79.6
+  },
+  {
+   "cohort": 1950,
+   "absMobility": 78.5
+  },
+  {
+   "cohort": 1951,
+   "absMobility": 78.4
+  },
+  {
+   "cohort": 1952,
+   "absMobility": 74.0
+  },
+  {
+   "cohort": 1953,
+   "absMobility": 70.8
+  },
+  {
+   "cohort": 1954,
+   "absMobility": 68.2
+  },
+  {
+   "cohort": 1955,
+   "absMobility": 69.6
+  },
+  {
+   "cohort": 1956,
+   "absMobility": 67.4
+  },
+  {
+   "cohort": 1957,
+   "absMobility": 67.3
+  },
+  {
+   "cohort": 1958,
+   "absMobility": 67.1
+  },
+  {
+   "cohort": 1959,
+   "absMobility": 65.3
+  },
+  {
+   "cohort": 1960,
+   "absMobility": 62.3
+  },
+  {
+   "cohort": 1961,
+   "absMobility": 60.1
+  },
+  {
+   "cohort": 1962,
+   "absMobility": 58.3
+  },
+  {
+   "cohort": 1963,
+   "absMobility": 57.6
+  },
+  {
+   "cohort": 1964,
+   "absMobility": 56.5
+  },
+  {
+   "cohort": 1965,
+   "absMobility": 59.3
+  },
+  {
+   "cohort": 1966,
+   "absMobility": 57.5
+  },
+  {
+   "cohort": 1967,
+   "absMobility": 57.8
+  },
+  {
+   "cohort": 1968,
+   "absMobility": 60.1
+  },
+  {
+   "cohort": 1969,
+   "absMobility": 59.4
+  },
+  {
+   "cohort": 1970,
+   "absMobility": 61.0
+  },
+  {
+   "cohort": 1971,
+   "absMobility": 61.2
+  },
+  {
+   "cohort": 1972,
+   "absMobility": 60.8
+  },
+  {
+   "cohort": 1973,
+   "absMobility": 59.9
+  },
+  {
+   "cohort": 1974,
+   "absMobility": 58.0
+  },
+  {
+   "cohort": 1975,
+   "absMobility": 58.6
+  },
+  {
+   "cohort": 1976,
+   "absMobility": 54.9
+  },
+  {
+   "cohort": 1977,
+   "absMobility": 56.6
+  },
+  {
+   "cohort": 1978,
+   "absMobility": 55.7
+  },
+  {
+   "cohort": 1979,
+   "absMobility": 54.3
+  },
+  {
+   "cohort": 1980,
+   "absMobility": 50.0
+  },
+  {
+   "cohort": 1981,
+   "absMobility": 53.2
+  },
+  {
+   "cohort": 1982,
+   "absMobility": 54.3
+  },
+  {
+   "cohort": 1983,
+   "absMobility": 52.7
+  },
+  {
+   "cohort": 1984,
+   "absMobility": 50.3
+  }
+ ]
+}

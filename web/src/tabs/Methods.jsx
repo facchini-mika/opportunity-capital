@@ -15,10 +15,13 @@ export default function Methods() {
         <h2>What is real, what is simulated</h2>
         <ul>
           <li>
-            <b>Real:</b> all program names (Workforce Almanac, via Harvard EC50 course
-            materials); headline figures for Year Up, Per Scholas, Project QUEST, and WGU
-            (published RCTs and figures cited publicly by Opportunity Insights); the
-            preset IRRs and the financing arithmetic of the calculator scenarios.
+            <b>Real:</b> the Fading American Dream series on the Overview tab (official
+            Online Data Table 1 of Chetty et al., Science 2017); all program names
+            (Workforce Almanac, via Harvard EC50 course materials); headline figures for
+            Year Up, Per Scholas, Project QUEST, and WGU (published RCTs and figures cited
+            publicly by Opportunity Insights); provider logos as shown in the Opportunity
+            Capital presentation; and the calculator inputs, which come from the
+            presentation's slide footnotes.
           </li>
           <li>
             <b>Simulated:</b> every earnings trajectory shown. Individual-level program
@@ -31,35 +34,46 @@ export default function Methods() {
 
         <h2>How the simulation works</h2>
         <p>
-          A population of 40,000 synthetic workers is drawn with age, sex, race, city,
+          A population of 40,000 synthetic workers is drawn with age, sex, race, state,
           latent ability, and individual earnings growth (<code>pipeline/simulate.py</code>).
           Programs enroll lower-earning workers; a known treatment effect is added to
-          participants’ earnings. Digital twins are then found by nearest-neighbor
-          matching (exact on sex, race, and city; nearest on age and prior 3-year
-          earnings), mirroring the variables Opportunity Insights describes. Because the
-          true effect is known by construction, the Digital Twin Lab can show both that
-          matching recovers it under selection-on-observables and how estimates become
-          biased once unobserved confounding is switched on.
+          participants’ earnings. Digital twins are then matched exactly as the
+          presentation describes: non-participants with the same sex, race, state, and
+          earnings ventile in the 3 years before the program, nearest on age. For Year Up,
+          a randomized trial is simulated as well (applicants drawn through the same
+          enrollment process, then randomized), so the dashboard can compare matching
+          estimates against an experimental benchmark just as the original validation
+          does. Because the true effect is known by construction, the Digital Twin Lab can
+          show both that matching recovers it under selection-on-observables and how
+          estimates become biased once unobserved confounding is switched on.
         </p>
 
         <h2>Calculator conventions</h2>
         <p>
           Standard end-of-year cash flows: the investor pays the non-braided share of
           program cost at t=0 and receives (earnings gain × effective tax rate) annually
-          over the horizon. IRR is solved by bisection; NPV uses a 3% discount rate.
-          Cited IRRs from the talk are shown for reference. Exact underlying assumptions
-          (payment timing, ramp-up, decay) are unpublished, so computed and cited values
-          differ slightly.
+          over the horizon, optionally escalating with inflation. Effective tax rates and
+          dollar inputs come from the presentation's slide footnotes: 17% federal;
+          (4.7% + 1%) income + (8.41% × 0.5) sales = 9.9% for Missouri/St. Louis;
+          (4.55%) + (6.1% × 0.5) = 7.6% for Utah. IRR is solved by bisection; NPV uses a
+          3% discount rate. The slides report nominal returns over 20 years of payout with
+          a 2.5% inflation rate; exact payout timing is unpublished, so computed and cited
+          IRRs differ by up to about a point.
         </p>
 
         <h2>Sources</h2>
         <ul>
-          <li>R. Chetty, “Opportunity Markets” presentation (2026); Harvard EC50 lecture materials.</li>
-          <li>Chetty, Katz, Noray, Porter, Reisinger (2025): Year Up / digital-twins validation.</li>
+          <li>R. Chetty, “Opportunity Markets: A New Model for Investing in Workforce Development and Economic Mobility,” Opportunity Capital presentation, December 2025; Harvard EC50 lecture materials.</li>
+          <li>Chetty, Fogel, Katz, Noray, Porter, Reisinger (2025): Year Up / digital-twins validation, PACE randomized trial linked to tax records.</li>
+          <li>Chetty, Grusky, Hell, Hendren, Manduca, Narang (Science 2017): The Fading American Dream (real data, Online Data Table 1).</li>
           <li>Fein &amp; Hamadyk (PACE/Year Up RCT); Hendra et al. (2016, WorkAdvance); Roder &amp; Elliott (2021, Project QUEST).</li>
           <li>Workforce Almanac, Harvard Project on Workforce: program directory.</li>
           <li>Public data: <a href="https://opportunityinsights.org/data/" target="_blank" rel="noreferrer">opportunityinsights.org/data</a>.</li>
         </ul>
+        <p style={{ fontSize: '13px', color: 'var(--muted)' }}>
+          Provider logos remain the property of their respective organizations and are
+          shown, as in the original presentation, to identify the programs discussed.
+        </p>
 
         <h2>About</h2>
         <p>

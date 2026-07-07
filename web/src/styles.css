@@ -93,6 +93,16 @@ h1, h2, h3 { font-family: 'Lora', Georgia, serif; }
 
 .mech-svg { width: 100%; height: auto; display: block; }
 
+.stat-row { display: flex; align-items: center; gap: 16px; margin: 12px 0 18px; }
+.stat .v { font-size: 30px; font-weight: 750; line-height: 1.1; }
+.stat .l { font-size: 12px; color: var(--muted); max-width: 170px; }
+.stat-arrow { font-size: 26px; color: var(--gray-mid); }
+
+.benefit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.benefit-grid.pilots { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.benefit .w { font-weight: 700; font-size: 13.5px; color: var(--teal-dark); }
+.benefit .h { font-size: 12.5px; color: var(--muted); }
+
 /* ---------- program explorer ---------- */
 .prog-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .prog-card {
@@ -102,6 +112,8 @@ h1, h2, h3 { font-family: 'Lora', Georgia, serif; }
 }
 .prog-card:hover { border-color: var(--teal); transform: translateY(-1px); }
 .prog-card.selected { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-light); }
+.prog-card .logo { height: 34px; max-width: 150px; object-fit: contain; object-position: left;
+  display: block; margin-bottom: 8px; mix-blend-mode: multiply; }
 .prog-card .name { font-weight: 700; font-size: 14.5px; color: var(--ink); }
 .prog-card .sector { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .prog-card .impact { font-size: 13px; color: var(--teal-dark); font-weight: 700; margin-top: 8px; }

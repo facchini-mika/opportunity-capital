@@ -1,11 +1,12 @@
 """Synthetic-population simulation of the digital-twins matching method.
 
 We simulate a labor market with a KNOWN ground-truth treatment effect,
-then estimate that effect using nearest-neighbor matching on the same
-characteristics Opportunity Insights describes (age, sex, race, location,
-prior earnings history). Because the truth is known by construction, the
-dashboard can show when matching recovers it, and when unobserved
-confounding breaks it.
+then estimate that effect using matching on the same characteristics the
+Opportunity Capital slides describe: "non-participants with same age, sex,
+race, state, & earnings ventiles in 3 yrs. before program" (Chetty, Fogel,
+Katz, Noray, Porter, Reisinger 2025). Because the truth is known by
+construction, the dashboard can show when matching recovers it, and when
+unobserved confounding breaks it.
 
 All output is illustrative simulated data, calibrated to magnitudes cited
 publicly (e.g., Year Up: ~$9k/yr earnings gain, ~-$4k program-year dip).
@@ -18,7 +19,8 @@ RNG = np.random.default_rng(50)  # EC50 :)
 
 SEXES = ["Female", "Male"]
 RACES = ["Black", "Hispanic", "White", "Asian", "Other"]
-CITIES = ["Boston", "New York", "Atlanta", "Chicago", "San Antonio"]
+STATES = ["Massachusetts", "New York", "Georgia", "Illinois", "Texas"]
+N_VENTILES = 20
 
 N_POP = 40_000
 N_PARTICIPANTS = 600
@@ -32,14 +34,14 @@ def make_population(n=N_POP, rng=RNG):
     age = rng.integers(20, 46, n)
     sex = rng.integers(0, len(SEXES), n)
     race = rng.choice(len(RACES), n, p=[0.25, 0.25, 0.30, 0.12, 0.08])
-    city = rng.integers(0, len(CITIES), n)
+    state = rng.integers(0, len(STATES), n)
     # Latent earning ability and yearly growth
     ability = rng.normal(0, 6_000, n)
     base = 24_000 + 600 * (age - 20) + ability
     growth = rng.normal(1_100, 500, n)
     # Unobserved motivation: only matters when confounding is turned on
     motivation = rng.normal(0, 1, n)
-    return dict(age=age, sex=sex, race=race, city=city, base=base,
+    return dict(age=age, sex=sex, race=race, state=state, base=base,
                 growth=growth, motivation=motivation)
 
 
@@ -61,15 +63,18 @@ def select_participants(pop, n_part, conf_select=0.0, rng=RNG):
 
 
 def match_twins(pop, paths, participants, k=K_TWINS):
-    """Nearest-neighbor matching: exact on sex/race/city, nearest on age +
-    3-year pre-program earnings. Returns (twin index matrix, participants kept)."""
-    pre = paths[:, PRE_YEARS - 3:PRE_YEARS]  # last 3 pre-period years
-    pre_std, age_std = pre.std(), pop["age"].std()
+    """Digital-twins matching as described on the Opportunity Capital slides:
+    exact on sex, race, state, and the ventile (20-quantile bin) of mean
+    earnings in the 3 years before the program; nearest neighbors on age
+    within each cell. Returns (twin index matrix, participants kept)."""
+    pre_mean = paths[:, PRE_YEARS - 3:PRE_YEARS].mean(1)  # last 3 pre-period years
+    edges = np.quantile(pre_mean, np.linspace(0, 1, N_VENTILES + 1)[1:-1])
+    ventile = np.digitize(pre_mean, edges)
     is_part = np.zeros(len(pop["age"]), bool)
     is_part[participants] = True
 
     # Bucket the comparison pool by exact-match cell
-    cell = pop["sex"] * 100 + pop["race"] * 10 + pop["city"]
+    cell = ((pop["sex"] * len(RACES) + pop["race"]) * len(STATES) + pop["state"]) * N_VENTILES + ventile
     pool_by_cell = {}
     pool_idx = np.where(~is_part)[0]
     for i in pool_idx:
@@ -80,9 +85,8 @@ def match_twins(pop, paths, participants, k=K_TWINS):
         cands = np.array(pool_by_cell.get(cell[p], []))
         if len(cands) < k:
             continue
-        d = (((pre[cands] - pre[p]) ** 2).sum(1) / pre_std ** 2
-             + ((pop["age"][cands] - pop["age"][p]) / age_std) ** 2)
-        twins.append(cands[np.argsort(d)[:k]])
+        d = np.abs(pop["age"][cands] - pop["age"][p])
+        twins.append(cands[np.argsort(d, kind="stable")[:k]])
         kept.append(p)
     return np.array(twins), np.array(kept)
 
@@ -93,11 +97,25 @@ def true_effect_series(years, gain, dip):
                      for t in years])
 
 
-def run_program(pop, years, gain, dip, conf=0.0, n_part=N_PARTICIPANTS, rng=RNG):
-    """Simulate one program; return trajectories and the matching estimate."""
+def run_program(pop, years, gain, dip, conf=0.0, n_part=N_PARTICIPANTS,
+                rct=False, rng=RNG):
+    """Simulate one program; return trajectories and the matching estimate.
+
+    With rct=True, additionally simulate a randomized trial: draw twice as
+    many applicants through the same enrollment process, then randomize half
+    into the program. The untreated half is the experimental control group."""
     paths = earnings_paths(pop, years, conf_growth=conf * 900, rng=rng)
-    participants = select_participants(pop, n_part, conf_select=conf, rng=rng)
     effect = true_effect_series(years, gain, dip)
+
+    if rct:
+        applicants = select_participants(pop, 2 * n_part, conf_select=conf, rng=rng)
+        coin = rng.permutation(len(applicants))
+        participants = applicants[coin[:n_part]]
+        rct_control = applicants[coin[n_part:]]
+    else:
+        participants = select_participants(pop, n_part, conf_select=conf, rng=rng)
+        rct_control = None
+
     paths_treated = paths.copy()
     paths_treated[participants] += effect[None, :]
 
@@ -106,8 +124,14 @@ def run_program(pop, years, gain, dip, conf=0.0, n_part=N_PARTICIPANTS, rng=RNG)
     twin_mean = paths[twins.reshape(-1)].reshape(len(kept), K_TWINS, -1).mean((0, 1))
     diff = treat_mean - twin_mean
     est = float(diff[years.index(2):].mean())  # steady-state estimate (years 2+)
-    return dict(treat=treat_mean, twins=twin_mean, diff=diff, effect=effect,
-                estimate=est, participants=kept, twin_idx=twins, paths=paths_treated)
+    out = dict(treat=treat_mean, twins=twin_mean, diff=diff, effect=effect,
+               estimate=est, participants=kept, twin_idx=twins, paths=paths_treated)
+    if rct:
+        rct_mean = paths[rct_control].mean(0)
+        treat_all_mean = paths_treated[participants].mean(0)
+        out["rct_control"] = rct_mean
+        out["rct_diff"] = treat_all_mean - rct_mean
+    return out
 
 
 def r(x):
@@ -118,7 +142,8 @@ def build_evaluated_trajectories(pop, years):
     from programs import EVALUATED, DIRECTORY
     out = {}
     for name, meta in EVALUATED.items():
-        res = run_program(pop, years, meta["gain"], meta["dip"])
+        has_rct = name == "Year Up"
+        res = run_program(pop, years, meta["gain"], meta["dip"], rct=has_rct)
         cal_years = [meta["start_year"] + t for t in years]
         out[name] = {
             "slug": meta["slug"], "sector": meta["sector"], "model": meta["model"],
@@ -128,6 +153,8 @@ def build_evaluated_trajectories(pop, years):
             "treatment": r(res["treat"]), "twins": r(res["twins"]),
             "valueAdded": r(res["diff"]), "trueEffect": r(res["effect"]),
             "estimate": round(res["estimate"]),
+            "rctControl": r(res["rct_control"]) if has_rct else None,
+            "rctEffect": r(res["rct_diff"]) if has_rct else None,
             "vintages": ({str(k): v for k, v in meta["vintages"].items()}
                          if meta["vintages"] else None),
             "sites": ({s: {str(k): v for k, v in d.items()} for s, d in meta["sites"].items()}
@@ -167,7 +194,7 @@ def main():
 
         def describe(i):
             return dict(id=int(i), age=int(pop["age"][i]), sex=SEXES[pop["sex"][i]],
-                        race=RACES[pop["race"][i]], city=CITIES[pop["city"][i]],
+                        race=RACES[pop["race"][i]], state=STATES[pop["state"][i]],
                         earnings=r(paths[i]))
         examples.append(dict(participant=describe(p),
                              twins=[describe(int(t)) for t in res["twin_idx"][j]]))
@@ -177,7 +204,7 @@ def main():
         populationSize=N_POP,
         nParticipants=N_PARTICIPANTS,
         kTwins=K_TWINS,
-        matchVariables=["age", "sex", "race", "city", "prior 3-year earnings"],
+        matchVariables=["age", "sex", "race", "state", "earnings ventiles in 3 yrs. before program"],
         examples=examples,
         scatter=build_scatter(pop, years),
     )

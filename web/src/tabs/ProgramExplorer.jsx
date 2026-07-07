@@ -1,21 +1,39 @@
 import { useState } from 'react'
 import {
-  ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis,
-  CartesianGrid, Tooltip, Legend, ReferenceLine,
+  ResponsiveContainer, LineChart, Line, BarChart, Bar, ComposedChart,
+  ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ReferenceLine, ReferenceArea,
 } from 'recharts'
 import { fmtUSD, fmtUSDk } from '../lib/finance.js'
 
-const COLORS = { treat: '#168376', twins: '#1f4e6e', diff: '#7b4fa6', truth: '#f2a33c' }
+const COLORS = { treat: '#168376', twins: '#1f4e6e', diff: '#7b4fa6', truth: '#f2a33c', control: '#f2a33c' }
+
+function fitLine(points) {
+  const n = points.length
+  const mx = points.reduce((s, p) => s + p.x, 0) / n
+  const my = points.reduce((s, p) => s + p.y, 0) / n
+  const b = points.reduce((s, p) => s + (p.x - mx) * (p.y - my), 0)
+    / points.reduce((s, p) => s + (p.x - mx) ** 2, 0)
+  return (x) => my + b * (x - mx)
+}
+
+const enrollBandProps = (year) => ({
+  x1: year - 0.5, x2: year + 0.5, fill: '#e8e8e8', fillOpacity: 0.7,
+  label: { value: 'participants enrolled', fontSize: 10.5, fill: '#9aa0a3', position: 'insideTop' },
+})
 
 export default function ProgramExplorer({ data }) {
   const evaluated = data.evaluated
   const names = Object.keys(evaluated)
   const [selected, setSelected] = useState(names[0])
+  const [compareTo, setCompareTo] = useState('twins') // 'twins' | 'rct'
   const p = evaluated[selected]
+  const hasRct = Boolean(p.rctControl)
+  const mode = hasRct ? compareTo : 'twins'
+  const startYear = p.years[4]
 
   const overview = names.map((n) => ({
     name: n === 'Western Governors University' ? 'WGU' : n,
-    fullName: n,
     'Annual earnings gain': evaluated[n].gain,
     'Upfront cost': evaluated[n].cost,
   }))
@@ -23,24 +41,28 @@ export default function ProgramExplorer({ data }) {
   const trajectory = p.years.map((y, i) => ({
     year: y,
     Participants: p.treatment[i],
-    'Digital twins': p.twins[i],
+    ...(mode === 'twins'
+      ? { 'Digital twins': p.twins[i] }
+      : { 'RCT control': p.rctControl[i] }),
   }))
 
   const valueAdded = p.years.map((y, i) => ({
     year: y,
-    'Matching estimate': p.valueAdded[i],
+    'Digital-twins estimate': p.valueAdded[i],
+    ...(hasRct ? { 'RCT estimate': p.rctEffect[i] } : {}),
     'True effect (calibration)': p.trueEffect[i],
   }))
 
   const vintages = p.vintages
-    ? Object.entries(p.vintages).map(([y, v]) => ({ year: y, 'Earnings gain': v }))
+    ? Object.entries(p.vintages).map(([y, v]) => ({ year: Number(y), impact: v }))
     : null
 
   const sites = p.sites
-    ? Object.keys(Object.values(p.sites)[0]).map((y) => ({
-        year: y,
-        ...Object.fromEntries(Object.entries(p.sites).map(([s, d]) => [s, d[y]])),
-      }))
+    ? Object.entries(p.sites).map(([site, d]) => {
+        const pts = Object.entries(d).map(([y, v]) => ({ x: Number(y), y: v }))
+        const fit = fitLine(pts)
+        return { site, pts, trend: pts.map(({ x }) => ({ x, y: Math.round(fit(x)) })) }
+      })
     : null
 
   return (
@@ -78,6 +100,7 @@ export default function ProgramExplorer({ data }) {
             className={`prog-card ${selected === n ? 'selected' : ''}`}
             onClick={() => setSelected(n)}
           >
+            <img className="logo" src={`/logos/${evaluated[n].slug}.png`} alt={`${n} logo`} />
             <div className="name">{n}</div>
             <div className="sector">{evaluated[n].sector}</div>
             <div className="impact">+{fmtUSD(evaluated[n].gain)}/yr</div>
@@ -96,55 +119,85 @@ export default function ProgramExplorer({ data }) {
           <div className="kpi"><div className="v">+{fmtUSD(p.gain)}/yr</div><div className="l">Published gain</div></div>
           <div className="kpi"><div className="v">+{fmtUSD(p.estimate)}/yr</div><div className="l">Twins estimate (sim.)</div></div>
         </div>
+        {hasRct && (
+          <div style={{ marginTop: 10 }}>
+            <div className="seg">
+              <button className={mode === 'rct' ? 'active' : ''} onClick={() => setCompareTo('rct')}>
+                vs. RCT control group
+              </button>
+              <button className={mode === 'twins' ? 'active' : ''} onClick={() => setCompareTo('twins')}>
+                vs. matched digital twins
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid2">
         <div className="card">
-          <h3>Mean earnings: participants vs. matched digital twins</h3>
+          <h3>
+            Mean earnings: participants vs. {mode === 'twins' ? 'matched digital twins' : 'randomized control group'}
+          </h3>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={trajectory} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
-              <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+              <XAxis dataKey="year" type="number" domain={['dataMin', 'dataMax']}
+                tickCount={11} tick={{ fontSize: 12 }} />
               <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
               <Tooltip formatter={(v) => fmtUSD(v)} />
               <Legend wrapperStyle={{ fontSize: 13 }} />
-              <ReferenceLine x={p.years[4]} stroke="#c9cdce" strokeDasharray="4 4"
-                label={{ value: 'program year', fontSize: 11, fill: '#9aa0a3', position: 'top' }} />
-              <Line dataKey="Participants" stroke={COLORS.treat} strokeWidth={2.4} dot={false} />
-              <Line dataKey="Digital twins" stroke={COLORS.twins} strokeWidth={2.4} dot={false} />
+              <ReferenceArea {...enrollBandProps(startYear)} />
+              <Line dataKey="Participants" stroke={COLORS.treat} strokeWidth={2.4} dot={{ r: 2.5 }} />
+              {mode === 'twins' ? (
+                <Line dataKey="Digital twins" stroke={COLORS.twins} strokeWidth={2.4} dot={{ r: 2.5 }} />
+              ) : (
+                <Line dataKey="RCT control" stroke={COLORS.control} strokeWidth={2.4} dot={{ r: 2.5 }} />
+              )}
             </LineChart>
           </ResponsiveContainer>
         </div>
 
         <div className="card">
-          <h3>Value added: difference between participants and twins</h3>
+          <h3>Value added: {hasRct ? 'matching vs. randomized trial estimates' : 'difference between participants and twins'}</h3>
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={valueAdded} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
-              <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+              <XAxis dataKey="year" type="number" domain={['dataMin', 'dataMax']}
+                tickCount={11} tick={{ fontSize: 12 }} />
               <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => fmtUSD(v)} />
               <Legend wrapperStyle={{ fontSize: 13 }} />
+              <ReferenceArea {...enrollBandProps(startYear)} />
               <ReferenceLine y={0} stroke="#c9cdce" />
-              <Line dataKey="Matching estimate" stroke={COLORS.diff} strokeWidth={2.4} dot={{ r: 2.5 }} />
-              <Line dataKey="True effect (calibration)" stroke={COLORS.truth} strokeWidth={2}
-                strokeDasharray="6 4" dot={false} />
+              <Line dataKey="Digital-twins estimate" stroke={COLORS.diff} strokeWidth={2.4} dot={{ r: 2.5 }} />
+              {hasRct && (
+                <Line dataKey="RCT estimate" stroke={COLORS.truth} strokeWidth={2}
+                  strokeDasharray="6 4" dot={false} />
+              )}
+              <Line dataKey="True effect (calibration)" stroke="#b2b5b7" strokeWidth={1.6}
+                strokeDasharray="2 4" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
         {vintages && (
           <div className="card">
-            <h3>Program effectiveness by vintage (as cited for Year Up)</h3>
+            <h3>Real-time measurement: impact by cohort of enrollment</h3>
             <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={vintages} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
+              <ScatterChart margin={{ top: 8, right: 16, left: 8, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
-                <XAxis dataKey="year" tick={{ fontSize: 12 }} />
-                <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
+                <XAxis dataKey="year" type="number" domain={[2007, 2019]}
+                  ticks={[2008, 2010, 2012, 2014, 2016, 2018]} tick={{ fontSize: 12 }} />
+                <YAxis dataKey="impact" tickFormatter={fmtUSDk} tick={{ fontSize: 12 }}
+                  domain={[0, 14000]} />
                 <Tooltip formatter={(v) => fmtUSD(v)} />
-                <Bar dataKey="Earnings gain" fill={COLORS.treat} radius={[3, 3, 0, 0]} />
-              </BarChart>
+                <Scatter data={vintages} fill={COLORS.diff} name="Earnings impact (1 yr post-program)" />
+              </ScatterChart>
             </ResponsiveContainer>
+            <p className="sub" style={{ marginTop: 6, marginBottom: 0 }}>
+              Because matching needs no trial, effectiveness can be tracked cohort by cohort:
+              Year Up's measured impact roughly quadrupled between 2008 and 2018.
+            </p>
           </div>
         )}
 
@@ -152,15 +205,23 @@ export default function ProgramExplorer({ data }) {
           <div className="card">
             <h3>Site-level divergence: one site improves, one flatlines</h3>
             <ResponsiveContainer width="100%" height={240}>
-              <LineChart data={sites} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
+              <ComposedChart margin={{ top: 8, right: 16, left: 8, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
-                <XAxis dataKey="year" tick={{ fontSize: 12 }} />
-                <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
+                <XAxis dataKey="x" type="number" domain={[2007, 2019]}
+                  ticks={[2008, 2010, 2012, 2014, 2016, 2018]} tick={{ fontSize: 12 }} />
+                <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} domain={[0, 16000]} />
                 <Tooltip formatter={(v) => fmtUSD(v)} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
-                <Line dataKey="Site A" stroke={COLORS.treat} strokeWidth={2.4} dot={{ r: 2.5 }} />
-                <Line dataKey="Site B" stroke={COLORS.truth} strokeWidth={2.4} dot={{ r: 2.5 }} />
-              </LineChart>
+                {sites.map(({ site, pts }, i) => (
+                  <Scatter key={site} name={site} data={pts} dataKey="y"
+                    fill={i === 0 ? COLORS.treat : COLORS.truth} />
+                ))}
+                {sites.map(({ site, trend }, i) => (
+                  <Line key={`${site}-trend`} data={trend} dataKey="y" legendType="none"
+                    stroke={i === 0 ? COLORS.treat : COLORS.truth} strokeWidth={1.8}
+                    dot={false} activeDot={false} tooltipType="none" />
+                ))}
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         )}

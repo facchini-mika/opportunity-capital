@@ -17,6 +17,7 @@ export default function Calculator({ presets }) {
       horizon: p.horizon,
       philanthropyShare: p.philanthropyShare,
       pellTotal: p.pellPerYear * p.pellYears,
+      escalation: p.escalation ?? 0,
     }
   }
 
@@ -35,7 +36,10 @@ export default function Calculator({ presets }) {
   const result = useMemo(() => {
     const upfront = params.investment * (1 - params.philanthropyShare) - params.pellTotal
     const dividend = params.earningsGain * params.taxRate
-    const cashflows = [-upfront, ...Array(params.horizon).fill(dividend)]
+    const cashflows = [
+      -upfront,
+      ...Array.from({ length: params.horizon }, (_, i) => dividend * Math.pow(1 + params.escalation, i)),
+    ]
     const rate = upfront > 0 ? irr(cashflows) : null
     let cum = -upfront
     let payback = null
@@ -44,10 +48,11 @@ export default function Calculator({ presets }) {
       if (payback === null && cum >= 0 && t > 0) payback = t
       return { year: t, 'Cash flow': Math.round(cf), Cumulative: Math.round(cum) }
     })
+    const totalDividends = cashflows.slice(1).reduce((s, cf) => s + cf, 0)
     return {
       upfront, dividend, rate, payback, chart,
       npv3: npv(0.03, cashflows),
-      total: dividend * params.horizon - upfront,
+      total: totalDividends - upfront,
     }
   }, [params])
 
@@ -93,13 +98,17 @@ export default function Calculator({ presets }) {
           <Slider label="Pell grants (total, reduces investor cost)" value={params.pellTotal}
             min={0} max={12000} step={500} fmt={fmtUSD}
             onChange={(v) => set('pellTotal', v)} />
+          <Slider label="Dividend escalation (e.g. 2.5% inflation indexing)" value={params.escalation}
+            min={0} max={0.04} step={0.005} fmt={(v) => fmtPct(v)}
+            onChange={(v) => set('escalation', v)} />
         </div>
 
         <div className="card">
           <h2>Investor returns</h2>
           <p className="sub">
             Investor pays {fmtUSD(Math.max(result.upfront, 0))} upfront and receives{' '}
-            {fmtUSD(result.dividend)}/yr for {params.horizon} years.
+            {fmtUSD(result.dividend)} in year 1{params.escalation > 0
+              ? `, escalating ${fmtPct(params.escalation)}/yr,` : ''} for {params.horizon} years.
           </p>
           <div style={{ marginBottom: 14 }}>
             <div className={`result-big ${result.rate != null && result.rate < 0 ? 'neg' : ''}`}>
@@ -140,12 +149,16 @@ export default function Calculator({ presets }) {
       <div className="card">
         <h2>Reading the presets</h2>
         <p className="sub" style={{ marginBottom: 0 }}>
-          Cited IRRs come from the talk; this calculator applies standard end-of-year cash
-          flows to the same headline numbers, so figures approximate rather than exactly
-          reproduce them (exact assumptions, e.g. payment timing and ramp-up, are unpublished).
-          Philanthropy braiding raises the private IRR because the investor funds only part
-          of the cost but receives the full dividend; Pell braiding works the same way for
-          Pell-eligible programs like WGU.
+          Preset inputs come straight from the slide footnotes of the Opportunity Capital
+          presentation (December 2025): a 17% effective federal income tax rate ($1,530/yr
+          on a $9,000 gain), 9.9% for Missouri + St. Louis, 7.6% for Utah ($1,140/yr on a
+          $15,000 gain), a $3,333/$6,667 philanthropy split, and $4,217/yr average Pell
+          grants. The slides describe returns as nominal over 20 years of payout with a
+          2.5% inflation rate; since the exact payout timing is unpublished, this
+          calculator uses standard end-of-year cash flows, so computed IRRs approximate
+          the cited ones within about a point. Philanthropy and Pell braiding raise the
+          private IRR because the investor funds only part of the cost but receives the
+          full dividend.
         </p>
       </div>
     </>

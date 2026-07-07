@@ -1,21 +1,27 @@
 """Investor-return scenario presets for the Returns Calculator.
 
-Scenarios mirror the illustrations in the Opportunity Markets talk:
-federal income-tax base (Year Up-like), Missouri state income+sales tax,
-philanthropy braiding, and WGU with Pell braiding. The frontend recomputes
-IRR/NPV live as the user moves sliders; these presets seed the sliders and
-record the rates of return cited in the talk for reference.
+Calibrated to the worked examples in the Opportunity Capital presentation
+(December 2025), including the slide footnotes:
+  - Federal: 17% effective federal income tax rate -> $1,530/yr on a $9,000
+    earnings gain; "nominal return based on 20 years of payout of tax
+    revenue with 2.5% inflation rate" -> cited 13.8%.
+  - Missouri/St. Louis: (4.7% + 1%) income + (8.41% x 0.5) sales = 9.9%
+    effective rate -> $891/yr; cited 7.6%.
+  - Braiding: philanthropy $3,333 + private investor $6,667; cited 12.5%.
+  - WGU/Utah: cost $16,500 (4 terms), average annual Pell grant $4,217,
+    $15,000 earnings gain, (4.55%) + (6.1% x 0.5) = 7.6% -> $1,140/yr;
+    cited 11.7%.
 
-Note: cited IRRs depend on unpublished assumptions (payment timing, ramp-up,
-horizon); our standard end-of-year IRR approximates but need not exactly
-reproduce them. The Methods tab says so explicitly.
+The frontend recomputes IRR/NPV live as sliders move; dividends are indexed
+at the escalation rate (2.5% inflation, per the slides). Exact payout timing
+in the original is unpublished, so computed IRRs approximate the cited ones.
 """
 
 import json
 import pathlib
 
 
-def irr(cashflows, lo=-0.99, hi=1.0, tol=1e-7):
+def irr(cashflows, lo=-0.99, hi=2.0, tol=1e-7):
     """IRR by bisection; cashflows[0] at t=0."""
     def npv(r):
         return sum(cf / (1 + r) ** t for t, cf in enumerate(cashflows))
@@ -33,27 +39,31 @@ def irr(cashflows, lo=-0.99, hi=1.0, tol=1e-7):
 PRESETS = [
     dict(
         id="federal", name="Federal income tax",
-        description="Year Up-style program financed by recycling incremental federal income taxes.",
+        description="Year Up-style program repaid from incremental federal income taxes (17% effective rate, slide footnote).",
         investment=10_000, philanthropyShare=0.0, pellPerYear=0, pellYears=0,
-        earningsGain=9_000, taxRate=0.167, horizon=20, citedIRR=13.8,
+        earningsGain=9_000, taxRate=0.17, horizon=20, escalation=0.0,
+        citedIRR=13.8,
     ),
     dict(
-        id="missouri", name="Missouri state + sales tax",
-        description="Same program, financed from Missouri state income tax plus sales tax on ~half of marginal earnings.",
+        id="missouri", name="Missouri state + local taxes",
+        description="Workforce training in St. Louis: (4.7% + 1%) income + (8.41% x 0.5) sales = 9.9% effective rate.",
         investment=10_000, philanthropyShare=0.0, pellPerYear=0, pellYears=0,
-        earningsGain=9_000, taxRate=0.10, horizon=20, citedIRR=7.6,
+        earningsGain=9_000, taxRate=0.099, horizon=20, escalation=0.0,
+        citedIRR=7.6,
     ),
     dict(
-        id="braided", name="Philanthropy braiding",
-        description="Philanthropy funds 1/3 upfront; private investor funds 2/3 and receives the full tax dividend.",
+        id="braided", name="Philanthropy braiding (Missouri)",
+        description="Philanthropy funds $3,333 of the upfront cost; the private investor funds $6,667 and receives the full tax dividend.",
         investment=10_000, philanthropyShare=1 / 3, pellPerYear=0, pellYears=0,
-        earningsGain=9_000, taxRate=0.10, horizon=20, citedIRR=12.5,
+        earningsGain=9_000, taxRate=0.099, horizon=20, escalation=0.0,
+        citedIRR=12.5,
     ),
     dict(
         id="wgu-pell", name="WGU + Pell (Utah)",
-        description="WGU degree: Pell grants cover ~$8k over two years, investor covers the rest; Utah state taxes repay.",
-        investment=16_500, philanthropyShare=0.0, pellPerYear=4_000, pellYears=2,
-        earningsGain=15_000, taxRate=0.067, horizon=20, citedIRR=11.7,
+        description="WGU degree ($16,500, 4 terms): Pell grants of $4,217/yr for 2 years reduce the investor share; Utah taxes (7.6% effective) repay.",
+        investment=16_500, philanthropyShare=0.0, pellPerYear=4_217, pellYears=2,
+        earningsGain=15_000, taxRate=0.076, horizon=20, escalation=0.0,
+        citedIRR=11.7,
     ),
 ]
 
@@ -61,13 +71,13 @@ PRESETS = [
 def main():
     # Sanity-check: computed IRR under our standard assumptions
     for p in PRESETS:
-        # Simplification: treat all Pell as reducing upfront cost
         upfront = -(p["investment"] * (1 - p["philanthropyShare"])
                     - p["pellPerYear"] * p["pellYears"])
         div = p["earningsGain"] * p["taxRate"]
-        cf = [upfront] + [div] * p["horizon"]
+        cf = [upfront] + [div * (1 + p["escalation"]) ** (t - 1)
+                          for t in range(1, p["horizon"] + 1)]
         p["computedIRR"] = round(100 * irr(cf), 1)
-        print(f"{p['name']:28s} cited {p['citedIRR']:5.1f}%  computed {p['computedIRR']:5.1f}%")
+        print(f"{p['name']:34s} cited {p['citedIRR']:5.1f}%  computed {p['computedIRR']:5.1f}%")
 
     outdir = pathlib.Path(__file__).parent.parent / "web" / "public" / "data"
     outdir.mkdir(parents=True, exist_ok=True)

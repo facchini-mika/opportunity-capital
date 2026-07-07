@@ -19,10 +19,11 @@ export default function App() {
 
   useEffect(() => {
     Promise.all(
-      ['programs', 'twinlab', 'presets'].map((f) =>
+      ['programs', 'twinlab', 'presets', 'fading'].map((f) =>
         fetch(`/data/${f}.json`).then((r) => r.json()),
       ),
-    ).then(([programs, twinlab, presets]) => setData({ programs, twinlab, presets }))
+    ).then(([programs, twinlab, presets, fading]) =>
+      setData({ programs, twinlab, presets, fading }))
   }, [])
 
   return (
@@ -50,7 +51,7 @@ export default function App() {
           <p style={{ color: 'var(--muted)' }}>Loading data…</p>
         ) : (
           <>
-            {tab === 'overview' && <Overview onNavigate={setTab} />}
+            {tab === 'overview' && <Overview fading={data.fading} onNavigate={setTab} />}
             {tab === 'programs' && <ProgramExplorer data={data.programs} />}
             {tab === 'twins' && <TwinLab data={data.twinlab} />}
             {tab === 'returns' && <Calculator presets={data.presets} />}

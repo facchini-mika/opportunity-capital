@@ -2,57 +2,61 @@
  {
   "id": "federal",
   "name": "Federal income tax",
-  "description": "Year Up-style program financed by recycling incremental federal income taxes.",
+  "description": "Year Up-style program repaid from incremental federal income taxes (17% effective rate, slide footnote).",
   "investment": 10000,
   "philanthropyShare": 0.0,
   "pellPerYear": 0,
   "pellYears": 0,
   "earningsGain": 9000,
-  "taxRate": 0.167,
+  "taxRate": 0.17,
   "horizon": 20,
+  "escalation": 0.0,
   "citedIRR": 13.8,
-  "computedIRR": 13.9
+  "computedIRR": 14.2
  },
  {
   "id": "missouri",
-  "name": "Missouri state + sales tax",
-  "description": "Same program, financed from Missouri state income tax plus sales tax on ~half of marginal earnings.",
+  "name": "Missouri state + local taxes",
+  "description": "Workforce training in St. Louis: (4.7% + 1%) income + (8.41% x 0.5) sales = 9.9% effective rate.",
   "investment": 10000,
   "philanthropyShare": 0.0,
   "pellPerYear": 0,
   "pellYears": 0,
   "earningsGain": 9000,
-  "taxRate": 0.1,
+  "taxRate": 0.099,
   "horizon": 20,
+  "escalation": 0.0,
   "citedIRR": 7.6,
-  "computedIRR": 6.4
+  "computedIRR": 6.3
  },
  {
   "id": "braided",
-  "name": "Philanthropy braiding",
-  "description": "Philanthropy funds 1/3 upfront; private investor funds 2/3 and receives the full tax dividend.",
+  "name": "Philanthropy braiding (Missouri)",
+  "description": "Philanthropy funds $3,333 of the upfront cost; the private investor funds $6,667 and receives the full tax dividend.",
   "investment": 10000,
   "philanthropyShare": 0.3333333333333333,
   "pellPerYear": 0,
   "pellYears": 0,
   "earningsGain": 9000,
-  "taxRate": 0.1,
+  "taxRate": 0.099,
   "horizon": 20,
+  "escalation": 0.0,
   "citedIRR": 12.5,
-  "computedIRR": 12.1
+  "computedIRR": 12.0
  },
  {
   "id": "wgu-pell",
   "name": "WGU + Pell (Utah)",
-  "description": "WGU degree: Pell grants cover ~$8k over two years, investor covers the rest; Utah state taxes repay.",
+  "description": "WGU degree ($16,500, 4 terms): Pell grants of $4,217/yr for 2 years reduce the investor share; Utah taxes (7.6% effective) repay.",
   "investment": 16500,
   "philanthropyShare": 0.0,
-  "pellPerYear": 4000,
+  "pellPerYear": 4217,
   "pellYears": 2,
   "earningsGain": 15000,
-  "taxRate": 0.067,
+  "taxRate": 0.076,
   "horizon": 20,
+  "escalation": 0.0,
   "citedIRR": 11.7,
-  "computedIRR": 10.1
+  "computedIRR": 12.9
  }
 ]

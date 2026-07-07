@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
   ResponsiveContainer, LineChart, Line, ScatterChart, Scatter, XAxis, YAxis,
-  CartesianGrid, Tooltip, Legend, ReferenceLine,
+  CartesianGrid, Tooltip, Legend, ReferenceLine, ReferenceArea,
 } from 'recharts'
 import { fmtUSD, fmtUSDk } from '../lib/finance.js'
 
@@ -34,8 +34,9 @@ export default function TwinLab({ data }) {
         Everything on this tab runs on a <b>fully simulated population of{' '}
         {data.populationSize.toLocaleString()} synthetic workers</b> with a known,
         built-in treatment effect, so we can test whether matching recovers the truth.
-        Matching: {data.kTwins} nearest neighbors, exact on sex, race, and city; nearest
-        on age and prior 3-year earnings. Code in the repo (<code>pipeline/simulate.py</code>).
+        Matching follows the published recipe: {data.kTwins} twins per participant with the
+        same sex, race, state, and earnings ventile in the 3 years before the program,
+        nearest on age. Code in the repo (<code>pipeline/simulate.py</code>).
       </p>
 
       <div className="card">
@@ -49,7 +50,7 @@ export default function TwinLab({ data }) {
           {data.examples.map((e, i) => (
             <button key={i} className={`person ${i === exIdx ? 'selected' : ''}`} onClick={() => setExIdx(i)}>
               <div className="t">Participant #{e.participant.id}</div>
-              <div className="d">{e.participant.age} · {e.participant.sex} · {e.participant.city}</div>
+              <div className="d">{e.participant.age} · {e.participant.sex} · {e.participant.state}</div>
             </button>
           ))}
         </div>
@@ -58,19 +59,19 @@ export default function TwinLab({ data }) {
           <div>
             <table className="twin-table">
               <thead>
-                <tr><th></th><th>Age</th><th>Sex</th><th>Race</th><th>City</th><th>Earnings, year −1</th></tr>
+                <tr><th></th><th>Age</th><th>Sex</th><th>Race</th><th>State</th><th>Earnings, year −1</th></tr>
               </thead>
               <tbody>
                 <tr className="hl">
                   <td>Participant</td>
                   <td>{ex.participant.age}</td><td>{ex.participant.sex}</td>
-                  <td>{ex.participant.race}</td><td>{ex.participant.city}</td>
+                  <td>{ex.participant.race}</td><td>{ex.participant.state}</td>
                   <td>{fmtUSD(ex.participant.earnings[3])}</td>
                 </tr>
                 {ex.twins.map((t, i) => (
                   <tr key={i}>
                     <td>Twin {i + 1}</td>
-                    <td>{t.age}</td><td>{t.sex}</td><td>{t.race}</td><td>{t.city}</td>
+                    <td>{t.age}</td><td>{t.sex}</td><td>{t.race}</td><td>{t.state}</td>
                     <td>{fmtUSD(t.earnings[3])}</td>
                   </tr>
                 ))}
@@ -81,12 +82,14 @@ export default function TwinLab({ data }) {
             <ResponsiveContainer width="100%" height={230}>
               <LineChart data={series} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
-                <XAxis dataKey="year" tick={{ fontSize: 12 }}
+                <XAxis dataKey="year" type="number" domain={['dataMin', 'dataMax']}
+                  tickCount={11} tick={{ fontSize: 12 }}
                   label={{ value: 'years relative to program', fontSize: 11.5, position: 'insideBottom', offset: -2 }} />
                 <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
                 <Tooltip formatter={(v) => fmtUSD(v)} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
-                <ReferenceLine x={0} stroke="#c9cdce" strokeDasharray="4 4" />
+                <ReferenceArea x1={-0.5} x2={0.5} fill="#e8e8e8" fillOpacity={0.7}
+                  label={{ value: 'program year', fontSize: 10.5, fill: '#9aa0a3', position: 'insideTop' }} />
                 <Line dataKey="Participant" stroke="#168376" strokeWidth={2.4} dot={{ r: 2.5 }} />
                 <Line dataKey="Twin average" stroke="#1f4e6e" strokeWidth={2.4} dot={{ r: 2.5 }} />
               </LineChart>
