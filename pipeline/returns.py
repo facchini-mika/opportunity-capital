@@ -46,7 +46,7 @@ PRESETS = [
     ),
     dict(
         id="missouri", name="Missouri state + local taxes",
-        description="Workforce training in St. Louis: (4.7% + 1%) income + (8.41% x 0.5) sales = 9.9% effective rate.",
+        description="Workforce training in St. Louis, where (4.7% + 1%) income tax plus (8.41% x 0.5) sales tax gives a 9.9% effective rate.",
         investment=10_000, philanthropyShare=0.0, pellPerYear=0, pellYears=0,
         earningsGain=9_000, taxRate=0.099, horizon=20, escalation=0.0,
         citedIRR=7.6,
@@ -60,7 +60,7 @@ PRESETS = [
     ),
     dict(
         id="wgu-pell", name="WGU + Pell (Utah)",
-        description="WGU degree ($16,500, 4 terms): Pell grants of $4,217/yr for 2 years reduce the investor share; Utah taxes (7.6% effective) repay.",
+        description="WGU degree costing $16,500 over 4 terms. Pell grants of $4,217/yr for 2 years reduce the investor share and Utah taxes (7.6% effective) repay.",
         investment=16_500, philanthropyShare=0.0, pellPerYear=4_217, pellYears=2,
         earningsGain=15_000, taxRate=0.076, horizon=20, escalation=0.0,
         citedIRR=11.7,

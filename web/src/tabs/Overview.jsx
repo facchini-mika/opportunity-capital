@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
 } from 'recharts'
@@ -7,19 +8,19 @@ const SECTIONS = [
     id: 'programs',
     num: '1',
     title: 'Program Explorer',
-    desc: 'Compare evaluated workforce-training programs: earnings trajectories against matched digital twins, value added, and how effectiveness varies by cohort and site.',
+    desc: 'Compare evaluated workforce-training programs, from earnings trajectories against matched digital twins to effectiveness by cohort and site.',
   },
   {
     id: 'twins',
     num: '2',
     title: 'Digital Twin Lab',
-    desc: 'The measurement method, run for real on a simulated population: build a control group without a randomized trial and see when matching recovers the truth.',
+    desc: 'The measurement method, run for real on a simulated population. Build a control group without a randomized trial and see when matching recovers the truth.',
   },
   {
     id: 'returns',
     num: '3',
     title: 'Returns Calculator',
-    desc: 'The financing arithmetic: how incremental tax revenue turns a training investment into an asset with a dividend stream. Presets from the presentation, live IRR.',
+    desc: 'The financing arithmetic that turns a training investment into an asset with a dividend stream. Presets from the presentation and live IRR.',
   },
   {
     id: 'methods',
@@ -38,11 +39,79 @@ const BENEFITS = [
   ['State economies', 'Greater mobility and growth'],
 ]
 
-const PILOTS = [
-  ['Federal', 'With the U.S. Treasury, using the federal income tax base and funds already appropriated for the SIPPRA pay-for-results program, so no new legislation is needed.'],
-  ['State', 'State pilots using income and sales tax bases: no new appropriations, but legislation authorizing incremental tax revenues to be paid back to investors. The human-capital analog of tax increment financing.'],
-  ['Philanthropic', 'Grant funding allocated to effective programs, with downstream impact measured and reported so philanthropies see exactly what their dollars achieved.'],
-]
+function useScrollProgress(range = 420) {
+  const [p, setP] = useState(0)
+  useEffect(() => {
+    const onScroll = () => setP(Math.max(0, Math.min(1, window.scrollY / range)))
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [range])
+  return p
+}
+
+// Staircase of building blocks (a nod to the presentation's title slide).
+// Blocks assemble and the arrow climbs as the visitor scrolls.
+function StaircaseHero() {
+  const p = useScrollProgress()
+
+  const cols = [1, 2, 3, 4]
+  const blockW = 96
+  const blockH = 52
+  const gap = 7
+  const baseY = 310
+  const blocks = []
+  cols.forEach((height, c) => {
+    for (let b = 0; b < height; b++) {
+      blocks.push({ x: 24 + c * (blockW + 14), y: baseY - (b + 1) * (blockH + gap) + gap, c, b, top: b === height - 1 })
+    }
+  })
+  const revealed = 2 + Math.floor(p * (blocks.length - 2 + 0.999))
+
+  const labels = [
+    { x: 75, y: 218, at: 0.25, lines: ['$10,000', 'invested per participant'], color: '#c77f14' },
+    { x: 255, y: 100, at: 0.6, lines: ['+$9,000', 'higher earnings every year'], color: '#168376' },
+    { x: 420, y: 30, at: 0.95, lines: ['13.8%', 'return to investors'], color: '#168376' },
+  ]
+
+  return (
+    <svg className="mech-svg" viewBox="0 0 500 330" role="img"
+      aria-label="Blocks assembling into a staircase of upward mobility as you scroll">
+      {blocks.map((bl, i) => (
+        <g key={i} style={{ opacity: i < revealed ? 1 : 0, transition: 'opacity 0.4s' }}>
+          <rect x={bl.x} y={bl.y} width={blockW} height={blockH} rx="7"
+            fill="#eef4f3" stroke="#b2b5b7" strokeWidth="1.3" />
+          {bl.top && (
+            <text x={bl.x + blockW / 2} y={bl.y + blockH / 2 + 8} textAnchor="middle"
+              fontSize="24" fontWeight="700" fill="#29b6a4"
+              fontFamily="'Source Sans 3', sans-serif">↗</text>
+          )}
+        </g>
+      ))}
+
+      <path d="M 30 288 C 170 283, 310 235, 464 70" fill="none" stroke="#168376"
+        strokeWidth="2.6" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - p}
+        style={{ opacity: p > 0.04 ? 1 : 0, transition: 'stroke-dashoffset 0.15s linear, opacity 0.3s' }} />
+      <path d="M 470 63 L 457 71 L 466 82 z" fill="#168376"
+        style={{ opacity: p > 0.97 ? 1 : 0, transition: 'opacity 0.3s' }} />
+
+      {labels.map((l) => (
+        <g key={l.at} style={{ opacity: p >= l.at ? 1 : 0, transition: 'opacity 0.4s' }}>
+          <text x={l.x} y={l.y} textAnchor="middle" fontSize="19" fontWeight="750"
+            fill={l.color} fontFamily="'Source Sans 3', sans-serif">{l.lines[0]}</text>
+          <text x={l.x} y={l.y + 17} textAnchor="middle" fontSize="11.5"
+            fill="#747577" fontFamily="'Source Sans 3', sans-serif">{l.lines[1]}</text>
+        </g>
+      ))}
+
+      <text x="250" y="326" textAnchor="middle" fontSize="11" fill="#b2b5b7"
+        fontFamily="'Source Sans 3', sans-serif"
+        style={{ opacity: p < 0.05 ? 1 : 0, transition: 'opacity 0.4s' }}>
+        scroll ↓
+      </text>
+    </svg>
+  )
+}
 
 function MechanismFigure() {
   const box = { fill: '#ffffff', stroke: '#b2b5b7', strokeWidth: 1.4, rx: 10 }
@@ -116,8 +185,8 @@ function MechanismFigure() {
       <text x="822" y="222" {...back} transform="rotate(90 822 222)">higher taxes paid</text>
 
       <path d="M 280 318 L 100 318 L 100 138" fill="none" stroke="#f2a33c" strokeWidth="2" markerEnd="url(#arrOrange)" />
-      <text x="190" y="306" {...back}>dividend: share of</text>
-      <text x="190" y="322" {...back}>new tax revenue</text>
+      <text x="190" y="300" {...back}>dividend paid from</text>
+      <text x="190" y="316" {...back}>new tax revenue</text>
     </svg>
   )
 }
@@ -126,24 +195,24 @@ export default function Overview({ fading, onNavigate }) {
   return (
     <>
       <div className="card hero-card">
-        <h2>Can private capital fund the American dream?</h2>
-        <p className="lead">
-          Roughly 5,000 job-training programs operate in the United States, yet almost none
-          of them are rigorously evaluated, and even the best ones struggle to find money to
-          grow. Opportunity Insights proposes a two-part answer. First, measure every
-          program's causal impact on earnings cheaply, using <b>digital-twins matching</b> on
-          anonymized tax records instead of multi-million-dollar randomized trials. Second,
-          let private investors fund the programs that work and repay them out of the{' '}
-          <b>incremental tax revenue</b> that higher earnings automatically generate. This
-          dashboard lets you explore both ideas interactively.
-        </p>
+        <div className="hero-grid">
+          <div>
+            <h2>Can private capital fund the American dream?</h2>
+            <p className="lead">
+              Opportunity Insights wants to measure which of America&apos;s 5,000
+              job-training programs actually create economic mobility, and let private
+              capital scale the ones that work.
+            </p>
+          </div>
+          <StaircaseHero />
+        </div>
       </div>
 
       <div className="grid2">
         <div className="card">
           <h2>
-            The problem: a fading American dream
-            <span className="badge" style={{ background: '#e6f6f3' }}>real data</span>
+            The fading American dream
+            <span className="badge">real data</span>
           </h2>
           <p className="sub">
             Percent of children earning more than their parents, by year of birth. From a
@@ -190,23 +259,10 @@ export default function Overview({ fading, onNavigate }) {
       <div className="card">
         <h2>The Opportunity Capital mechanism</h2>
         <p className="sub">
-          Follow the money: teal arrows show the upfront investment flowing into training,
-          orange arrows show how it comes back. An independent evaluator makes the whole
-          loop credible.
+          Teal arrows show the upfront investment flowing into training and orange arrows
+          show how it comes back. An independent evaluator makes the loop credible.
         </p>
         <MechanismFigure />
-      </div>
-
-      <div className="card">
-        <h2>Three pilots planned for 2026</h2>
-        <div className="benefit-grid pilots">
-          {PILOTS.map(([name, desc]) => (
-            <div key={name} className="benefit">
-              <div className="w">{name}</div>
-              <div className="h">{desc}</div>
-            </div>
-          ))}
-        </div>
       </div>
 
       <div className="section-cards">

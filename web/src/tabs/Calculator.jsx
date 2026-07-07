@@ -59,17 +59,17 @@ export default function Calculator({ presets }) {
   return (
     <>
       <p className="note">
-        The mechanism: an investor funds training upfront → participants earn more → they
-        automatically pay more income (and sales) tax → government recycles that{' '}
+        An investor funds training upfront, participants earn more and automatically pay
+        more income and sales tax, and the government recycles that{' '}
         <b>incremental tax revenue</b> back to the investor as a dividend. Scenarios below
-        mirror the illustrations in the Opportunity Markets talk; move any slider to explore.
+        mirror the worked examples in the presentation; move any slider to explore.
       </p>
 
       <div className="preset-row">
         {presets.map((p) => (
           <button key={p.id} className={`preset ${presetId === p.id ? 'selected' : ''}`}
             onClick={() => applyPreset(p)}>
-            <div className="t">{p.name} · cited {p.citedIRR}% IRR</div>
+            <div className="t">{p.name} (cited {p.citedIRR}% IRR)</div>
             <div className="d">{p.description}</div>
           </button>
         ))}
@@ -114,7 +114,7 @@ export default function Calculator({ presets }) {
             <div className={`result-big ${result.rate != null && result.rate < 0 ? 'neg' : ''}`}>
               {result.rate == null ? '∞' : fmtPct(result.rate)}
             </div>
-            <div className="result-label">Internal rate of return{preset ? ` · cited: ${preset.citedIRR}%` : ''}</div>
+            <div className="result-label">Internal rate of return{preset ? ` (cited ${preset.citedIRR}%)` : ''}</div>
           </div>
           <div className="result-grid">
             <div className="result-cell">
@@ -150,15 +150,15 @@ export default function Calculator({ presets }) {
         <h2>Reading the presets</h2>
         <p className="sub" style={{ marginBottom: 0 }}>
           Preset inputs come straight from the slide footnotes of the Opportunity Capital
-          presentation (December 2025): a 17% effective federal income tax rate ($1,530/yr
-          on a $9,000 gain), 9.9% for Missouri + St. Louis, 7.6% for Utah ($1,140/yr on a
-          $15,000 gain), a $3,333/$6,667 philanthropy split, and $4,217/yr average Pell
-          grants. The slides describe returns as nominal over 20 years of payout with a
-          2.5% inflation rate; since the exact payout timing is unpublished, this
-          calculator uses standard end-of-year cash flows, so computed IRRs approximate
-          the cited ones within about a point. Philanthropy and Pell braiding raise the
-          private IRR because the investor funds only part of the cost but receives the
-          full dividend.
+          presentation (December 2025). They include a 17% effective federal income tax
+          rate ($1,530/yr on a $9,000 gain), 9.9% for Missouri with St. Louis, 7.6% for
+          Utah ($1,140/yr on a $15,000 gain), a $3,333/$6,667 philanthropy split, and
+          $4,217/yr average Pell grants. The slides describe returns as nominal over 20
+          years of payout with a 2.5% inflation rate; since the exact payout timing is
+          unpublished, this calculator uses standard end-of-year cash flows, so computed
+          IRRs approximate the cited ones within about a point. Philanthropy and Pell
+          braiding raise the private IRR because the investor funds only part of the cost
+          but receives the full dividend.
         </p>
       </div>
     </>

@@ -31,8 +31,8 @@ export default function App() {
       <div className="header">
         <h1>Opportunity Capital Explorer</h1>
         <p>
-          Measuring and financing the impact of workforce-training programs: program
-          comparison, digital-twins matching, and investor returns
+          Measuring and financing the impact of workforce-training programs, from
+          digital-twins matching to investor returns
         </p>
         <nav className="tabs">
           {TABS.map((t) => (

@@ -11,6 +11,75 @@ const CONF_LABELS = {
   strong: 'Strong confounding',
 }
 
+function Person({ x, y, fill, size = 1 }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${size})`}>
+      <circle cx="0" cy="-7" r="6.5" fill={fill} />
+      <path d="M -10 13 A 10 8.5 0 0 1 10 13 Z" fill={fill} />
+    </g>
+  )
+}
+
+// Slide-style illustration of the matching approach. The teal participants on
+// the left get matched to twins inside the gray pool on the right; lines move
+// with the participant selected below.
+function MatchingFigure({ selected, examples }) {
+  const COLS = 9
+  const ROWS = 5
+  const gridX = (c) => 330 + c * 62
+  const gridY = (r) => 56 + r * 50
+  const partY = (i) => 48 + i * 42
+
+  const twinCells = (i) => {
+    const base = (i * 7 + 3) % (COLS * ROWS)
+    return [base, (base + 13) % (COLS * ROWS), (base + 27) % (COLS * ROWS)]
+  }
+  const twins = twinCells(selected)
+
+  return (
+    <svg className="mech-svg" viewBox="0 0 900 310" role="img"
+      aria-label="Participants matched to digital twins inside a large worker pool">
+      <text x="60" y="20" fontSize="13" fontWeight="700" fill="#231f20"
+        fontFamily="'Source Sans 3', sans-serif" textAnchor="start">
+        Program participants
+      </text>
+      <text x="330" y="20" fontSize="13" fontWeight="700" fill="#231f20"
+        fontFamily="'Source Sans 3', sans-serif" textAnchor="start">
+        40,000 synthetic workers (170 million in the real tax data)
+      </text>
+
+      {examples.map((e, i) => (
+        <g key={i} style={{ opacity: i === selected ? 1 : 0.45, transition: 'opacity 0.3s' }}>
+          <Person x={78} y={partY(i)} fill="#29b6a4" size={i === selected ? 1.25 : 1} />
+          <text x={52} y={partY(i) + 5} fontSize="12.5" fontWeight="700" fill="#168376"
+            fontFamily="'Source Sans 3', sans-serif" textAnchor="end">
+            #{e.participant.id}
+          </text>
+        </g>
+      ))}
+
+      {Array.from({ length: COLS * ROWS }, (_, k) => {
+        const isTwin = twins.includes(k)
+        return (
+          <Person key={k} x={gridX(k % COLS)} y={gridY(Math.floor(k / COLS))}
+            fill={isTwin ? '#1f4e6e' : '#c9cdce'} size={isTwin ? 1.15 : 0.9} />
+        )
+      })}
+
+      {twins.map((k) => (
+        <line key={k} x1={92} y1={partY(selected)}
+          x2={gridX(k % COLS) - 13} y2={gridY(Math.floor(k / COLS))}
+          stroke="#1f4e6e" strokeWidth="1.4" style={{ transition: 'all 0.3s' }} />
+      ))}
+
+      <text x="450" y="300" fontSize="12.5" fontStyle="italic" fill="#168376"
+        fontFamily="'Source Sans 3', sans-serif" textAnchor="middle">
+        Match on age, sex, race, state, and prior earnings history
+      </text>
+    </svg>
+  )
+}
+
 export default function TwinLab({ data }) {
   const [exIdx, setExIdx] = useState(0)
   const [conf, setConf] = useState('none')
@@ -34,23 +103,24 @@ export default function TwinLab({ data }) {
         Everything on this tab runs on a <b>fully simulated population of{' '}
         {data.populationSize.toLocaleString()} synthetic workers</b> with a known,
         built-in treatment effect, so we can test whether matching recovers the truth.
-        Matching follows the published recipe: {data.kTwins} twins per participant with the
+        Matching follows the published recipe of {data.kTwins} twins per participant with the
         same sex, race, state, and earnings ventile in the 3 years before the program,
         nearest on age. Code in the repo (<code>pipeline/simulate.py</code>).
       </p>
 
       <div className="card">
-        <h2>1 · Build a control group without a randomized trial</h2>
+        <h2>Build a control group without a randomized trial</h2>
         <p className="sub">
-          Pick a program participant: their “digital twins” are non-participants who look
-          identical on observed characteristics. The twins’ later earnings estimate what
-          the participant would have earned without the program.
+          Pick a program participant below. Their “digital twins” are non-participants who
+          look identical on observed characteristics, and the twins’ later earnings
+          estimate what the participant would have earned without the program.
         </p>
+        <MatchingFigure selected={exIdx} examples={data.examples} />
         <div className="person-row">
           {data.examples.map((e, i) => (
             <button key={i} className={`person ${i === exIdx ? 'selected' : ''}`} onClick={() => setExIdx(i)}>
               <div className="t">Participant #{e.participant.id}</div>
-              <div className="d">{e.participant.age} · {e.participant.sex} · {e.participant.state}</div>
+              <div className="d">{e.participant.age}, {e.participant.sex}, {e.participant.state}</div>
             </button>
           ))}
         </div>
@@ -99,7 +169,7 @@ export default function TwinLab({ data }) {
       </div>
 
       <div className="card">
-        <h2>2 · Does matching recover the truth?</h2>
+        <h2>Does matching recover the truth?</h2>
         <p className="sub">
           Each dot is one simulated program with a known true earnings effect (x-axis) and
           the effect the matching method estimates (y-axis). On the 45° line, matching is
@@ -132,9 +202,9 @@ export default function TwinLab({ data }) {
           </ScatterChart>
         </ResponsiveContainer>
         <p className="sub" style={{ marginTop: 8 }}>
-          {conf === 'none' && 'Selection depends only on observed characteristics → estimates sit on the 45° line: matching reproduces the experimental answer, as in the Year Up validation.'}
-          {conf === 'moderate' && 'An unobserved trait now nudges both enrollment and earnings growth → estimates drift above the line: modest over-statement of program impact.'}
-          {conf === 'strong' && 'Strong selection on unobservables → estimates are badly biased. The method’s credibility rests on rich observables (detailed earnings histories) making this scenario unlikely, and on validation against real RCTs.'}
+          {conf === 'none' && 'Selection depends only on observed characteristics, so estimates sit on the 45° line. Matching reproduces the experimental answer, as in the Year Up validation.'}
+          {conf === 'moderate' && 'An unobserved trait now nudges both enrollment and earnings growth, so estimates drift above the line and modestly overstate program impact.'}
+          {conf === 'strong' && 'Strong selection on unobservables biases the estimates badly. The method’s credibility rests on rich observables (detailed earnings histories) making this scenario unlikely, and on validation against real RCTs.'}
         </p>
       </div>
     </>
