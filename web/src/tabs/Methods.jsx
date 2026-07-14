@@ -49,8 +49,8 @@ export default function Methods() {
           realistic single-program evaluation cohort (about 150 participants) rather than
           the full pooled population, whose precision would collapse the band to a
           hairline. The band in the
-          Twin Lab is a 95% prediction interval for where an individual counterfactual
-          lies around their own twin average. The remaining simulation errors of the
+          Twin Lab is a 95% confidence interval for the twin-average estimate of a
+          participant&apos;s counterfactual earnings. The remaining simulation errors of the
           recovered program estimates sit inside their confidence intervals and are not
           statistically significant.
         </p>

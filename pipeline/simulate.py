@@ -213,10 +213,12 @@ def main():
     res = run_program(pop, years, gain=9_000, dip=-4_000)
     paths = res["paths"]
     # Show participants who match their twins closely before the program (every
-    # pre-program year inside the 95% prediction band) and then rise clearly
-    # above it afterwards, so the program effect is visible for the individual:
-    # in most post-program years their earnings sit above the upper band edge.
-    band = 1.96 * res["dev_sd"]
+    # pre-program year inside the confidence band) and then rise clearly above it
+    # afterwards, so the program effect is visible for the individual: in most
+    # post-program years their earnings sit above the upper band edge. The band
+    # is the 95% CI of the twin-average counterfactual estimate (the individual
+    # prediction spread, tightened by averaging K twins), not a single-draw PI.
+    band = 1.96 * res["dev_sd"] / np.sqrt(K_TWINS)
     twin_avg = paths[res["twin_idx"].reshape(-1)].reshape(len(res["participants"]), K_TWINS, -1).mean(1)
     dev = res["paths"][res["participants"]] - twin_avg
     pre_matched = (np.abs(dev[:, :PRE_YEARS]) <= band[None, :PRE_YEARS]).all(1)
@@ -241,9 +243,9 @@ def main():
         nParticipants=N_PARTICIPANTS,
         kTwins=K_TWINS,
         matchVariables=["age", "sex", "race", "state", "earnings ventiles in 3 yrs. before program"],
-        # 95% prediction band half-widths (per event year) for where an
-        # individual counterfactual lies around their own twin average
-        bandHalf=r(1.96 * res["dev_sd"]),
+        # 95% confidence band half-widths (per event year) for the twin-average
+        # estimate of a participant's counterfactual earnings
+        bandHalf=r(band),
         examples=examples,
         scatter=build_scatter(pop, years),
     )

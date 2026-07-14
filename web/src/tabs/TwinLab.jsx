@@ -153,7 +153,7 @@ export default function TwinLab({ data }) {
                 <Legend wrapperStyle={{ fontSize: 13 }} />
                 <ReferenceArea x1={-0.5} x2={0.5} fill="#e8e8e8" fillOpacity={0.7}
                   label={{ value: 'program year', fontSize: 10.5, fill: '#9aa0a3', position: 'insideTop' }} />
-                <Area dataKey="ci" name="95% prediction interval" fill="#1f4e6e"
+                <Area dataKey="ci" name="95% confidence interval" fill="#1f4e6e"
                   fillOpacity={0.13} stroke="none" activeDot={false} legendType="rect" />
                 <Line dataKey="Participant" stroke="#168376" strokeWidth={2.4} dot={{ r: 2.5 }} />
                 <Line dataKey="Twin average" stroke="#1f4e6e" strokeWidth={2.4} dot={{ r: 2.5 }} />
