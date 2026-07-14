@@ -39,14 +39,24 @@ const BENEFITS = [
   ['State economies', 'Greater mobility and growth'],
 ]
 
-function useScrollProgress(range = 420) {
+function useScrollProgress(maxRange = 380) {
   const [p, setP] = useState(0)
   useEffect(() => {
-    const onScroll = () => setP(Math.max(0, Math.min(1, window.scrollY / range)))
+    const onScroll = () => {
+      // Finish within the first ~third of whatever scroll room the page has,
+      // so the animation completes early on any screen size.
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      const range = Math.max(120, Math.min(maxRange, scrollable * 0.35))
+      setP(Math.max(0, Math.min(1, window.scrollY / range)))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [range])
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [maxRange])
   return p
 }
 
@@ -69,9 +79,9 @@ function StaircaseHero() {
   const revealed = 2 + Math.floor(p * (blocks.length - 2 + 0.999))
 
   const labels = [
-    { x: 75, y: 218, at: 0.25, lines: ['$10,000', 'invested per participant'], color: '#c77f14' },
-    { x: 255, y: 100, at: 0.6, lines: ['+$9,000', 'higher earnings every year'], color: '#168376' },
-    { x: 420, y: 30, at: 0.95, lines: ['13.8%', 'return to investors'], color: '#168376' },
+    { x: 75, y: 218, at: 0.15, lines: ['$10,000', 'invested per participant'], color: '#c77f14' },
+    { x: 255, y: 100, at: 0.5, lines: ['+$9,000', 'higher earnings every year'], color: '#168376' },
+    { x: 420, y: 30, at: 0.9, lines: ['13.8%', 'return to investors'], color: '#168376' },
   ]
 
   return (
