@@ -39,14 +39,14 @@ const BENEFITS = [
   ['State economies', 'Greater mobility and growth'],
 ]
 
-function useScrollProgress(maxRange = 380) {
+function useScrollProgress(maxRange = 150) {
   const [p, setP] = useState(0)
   useEffect(() => {
     const onScroll = () => {
-      // Finish within the first ~third of whatever scroll room the page has,
-      // so the animation completes early on any screen size.
+      // Finish within the first sliver of scroll room, so the staircase is
+      // fully assembled while the hero is still in view.
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
-      const range = Math.max(120, Math.min(maxRange, scrollable * 0.35))
+      const range = Math.max(70, Math.min(maxRange, scrollable * 0.1))
       setP(Math.max(0, Math.min(1, window.scrollY / range)))
     }
     onScroll()

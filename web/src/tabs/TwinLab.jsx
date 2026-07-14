@@ -80,10 +80,8 @@ export default function TwinLab({ data }) {
 
   const k = ex.twins.length
   const series = data.eventTime.map((t, i) => {
-    const vals = ex.twins.map((tw) => tw.earnings[i])
-    const mean = vals.reduce((s, v) => s + v, 0) / k
-    const sd = Math.sqrt(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / (k - 1))
-    const half = 1.96 * sd / Math.sqrt(k)
+    const mean = ex.twins.reduce((s, tw) => s + tw.earnings[i], 0) / k
+    const half = data.bandHalf[i]
     return {
       year: t,
       Participant: ex.participant.earnings[i],
@@ -95,8 +93,8 @@ export default function TwinLab({ data }) {
   return (
     <>
       <p className="note">
-        Everything on this tab runs on a <b>fully simulated population of{' '}
-        {data.populationSize.toLocaleString()} synthetic workers</b> with a known,
+        Everything on this tab runs on a fully simulated population of{' '}
+        {data.populationSize.toLocaleString()} synthetic workers with a known,
         built-in treatment effect, so we can test whether matching recovers the truth.
         Matching follows the published recipe of {data.kTwins} twins per participant with the
         same sex, race, state, and earnings ventile in the 3 years before the program,
@@ -155,7 +153,7 @@ export default function TwinLab({ data }) {
                 <Legend wrapperStyle={{ fontSize: 13 }} />
                 <ReferenceArea x1={-0.5} x2={0.5} fill="#e8e8e8" fillOpacity={0.7}
                   label={{ value: 'program year', fontSize: 10.5, fill: '#9aa0a3', position: 'insideTop' }} />
-                <Area dataKey="ci" name="95% confidence interval" fill="#1f4e6e"
+                <Area dataKey="ci" name="95% prediction interval" fill="#1f4e6e"
                   fillOpacity={0.13} stroke="none" activeDot={false} legendType="rect" />
                 <Line dataKey="Participant" stroke="#168376" strokeWidth={2.4} dot={{ r: 2.5 }} />
                 <Line dataKey="Twin average" stroke="#1f4e6e" strokeWidth={2.4} dot={{ r: 2.5 }} />

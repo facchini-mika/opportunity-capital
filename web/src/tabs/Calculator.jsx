@@ -60,9 +60,9 @@ export default function Calculator({ presets }) {
     <>
       <p className="note">
         An investor funds training upfront, participants earn more and automatically pay
-        more income and sales tax, and the government recycles that{' '}
-        <b>incremental tax revenue</b> back to the investor as a dividend. Scenarios below
-        mirror the worked examples in the presentation; move any slider to explore.
+        more income and sales tax, and the government recycles that incremental tax
+        revenue back to the investor as a dividend. Scenarios below mirror the worked
+        examples in the presentation; move any slider to explore.
       </p>
 
       <div className="preset-row">
