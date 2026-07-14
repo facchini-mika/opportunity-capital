@@ -65,11 +65,14 @@ def select_participants(pop, n_part, conf_select=0.0, rng=RNG):
 def match_twins(pop, paths, participants, k=K_TWINS):
     """Digital-twins matching as described on the Opportunity Capital slides:
     exact on sex, race, state, and the ventile (20-quantile bin) of mean
-    earnings in the 3 years before the program; nearest neighbors on age
-    within each cell. Returns (twin index matrix, participants kept)."""
-    pre_mean = paths[:, PRE_YEARS - 3:PRE_YEARS].mean(1)  # last 3 pre-period years
+    earnings in the 3 years before the program; within each cell, nearest
+    neighbors on the full 3-year pre-program earnings path and age.
+    Returns (twin index matrix, participants kept)."""
+    pre = paths[:, PRE_YEARS - 3:PRE_YEARS]  # last 3 pre-period years
+    pre_mean = pre.mean(1)
     edges = np.quantile(pre_mean, np.linspace(0, 1, N_VENTILES + 1)[1:-1])
     ventile = np.digitize(pre_mean, edges)
+    pre_std, age_std = pre.std(), pop["age"].std()
     is_part = np.zeros(len(pop["age"]), bool)
     is_part[participants] = True
 
@@ -85,7 +88,8 @@ def match_twins(pop, paths, participants, k=K_TWINS):
         cands = np.array(pool_by_cell.get(cell[p], []))
         if len(cands) < k:
             continue
-        d = np.abs(pop["age"][cands] - pop["age"][p])
+        d = (((pre[cands] - pre[p]) ** 2).sum(1) / pre_std ** 2
+             + ((pop["age"][cands] - pop["age"][p]) / age_std) ** 2)
         twins.append(cands[np.argsort(d, kind="stable")[:k]])
         kept.append(p)
     return np.array(twins), np.array(kept)
@@ -121,11 +125,19 @@ def run_program(pop, years, gain, dip, conf=0.0, n_part=N_PARTICIPANTS,
 
     twins, kept = match_twins(pop, paths, participants)
     treat_mean = paths_treated[kept].mean(0)
-    twin_mean = paths[twins.reshape(-1)].reshape(len(kept), K_TWINS, -1).mean((0, 1))
-    diff = treat_mean - twin_mean
-    est = float(diff[years.index(2):].mean())  # steady-state estimate (years 2+)
-    out = dict(treat=treat_mean, twins=twin_mean, diff=diff, effect=effect,
-               estimate=est, participants=kept, twin_idx=twins, paths=paths_treated)
+    twin_paths = paths[twins.reshape(-1)].reshape(len(kept), K_TWINS, -1).mean(1)
+    twin_mean = twin_paths.mean(0)
+    # Per-participant difference paths give the sampling uncertainty
+    diffs = paths_treated[kept] - twin_paths
+    diff = diffs.mean(0)
+    diff_se = diffs.std(0, ddof=1) / np.sqrt(len(kept))
+    post = years.index(2)
+    est = float(diff[post:].mean())  # steady-state estimate (years 2+)
+    # Std of per-participant steady-state effects, for cohort-size CI scaling
+    post_sd = float(diffs[:, post:].mean(1).std(ddof=1))
+    out = dict(treat=treat_mean, twins=twin_mean, diff=diff, diff_se=diff_se,
+               post_sd=post_sd, effect=effect, estimate=est,
+               participants=kept, twin_idx=twins, paths=paths_treated)
     if rct:
         rct_mean = paths[rct_control].mean(0)
         treat_all_mean = paths_treated[participants].mean(0)
@@ -152,6 +164,11 @@ def build_evaluated_trajectories(pop, years):
             "years": cal_years, "eventTime": years,
             "treatment": r(res["treat"]), "twins": r(res["twins"]),
             "valueAdded": r(res["diff"]), "trueEffect": r(res["effect"]),
+            # 95% confidence interval of the estimated value added
+            "valueAddedLo": r(res["diff"] - 1.96 * res["diff_se"]),
+            "valueAddedHi": r(res["diff"] + 1.96 * res["diff_se"]),
+            # Half-width of a 95% CI for site-level cohorts of ~150 participants
+            "siteErr": round(1.96 * res["post_sd"] / np.sqrt(150)),
             "estimate": round(res["estimate"]),
             "rctControl": r(res["rct_control"]) if has_rct else None,
             "rctEffect": r(res["rct_diff"]) if has_rct else None,

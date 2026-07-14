@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  ResponsiveContainer, LineChart, Line, BarChart, Bar, ComposedChart,
+  ResponsiveContainer, LineChart, Line, BarChart, Bar, ComposedChart, Area,
   ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ReferenceLine, ReferenceArea,
 } from 'recharts'
@@ -49,6 +49,7 @@ export default function ProgramExplorer({ data }) {
   const valueAdded = p.years.map((y, i) => ({
     year: y,
     'Digital-twins estimate': p.valueAdded[i],
+    ci: [p.valueAddedLo[i], p.valueAddedHi[i]],
     ...(hasRct ? { 'RCT estimate': p.rctEffect[i] } : {}),
     'True effect (calibration)': p.trueEffect[i],
   }))
@@ -59,7 +60,7 @@ export default function ProgramExplorer({ data }) {
 
   const sites = p.sites
     ? Object.entries(p.sites).map(([site, d]) => {
-        const pts = Object.entries(d).map(([y, v]) => ({ x: Number(y), y: v }))
+        const pts = Object.entries(d).map(([y, v]) => ({ x: Number(y), y: v, err: p.siteErr }))
         const fit = fitLine(pts)
         return { site, pts, trend: pts.map(({ x }) => ({ x, y: Math.round(fit(x)) })) }
       })
@@ -87,7 +88,10 @@ export default function ProgramExplorer({ data }) {
             <XAxis dataKey="name" tick={{ fontSize: 12.5 }} />
             <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
             <Tooltip formatter={(v) => fmtUSD(v)} />
-            <Legend wrapperStyle={{ fontSize: 13 }} />
+            <Legend wrapperStyle={{ fontSize: 13 }} payload={[
+              { value: 'Earnings gain per year', type: 'square', color: COLORS.treat },
+              { value: 'One-time upfront cost', type: 'square', color: '#9aa0a3' },
+            ]} />
             <Bar dataKey="Earnings gain per year" fill={COLORS.treat} radius={[3, 3, 0, 0]} />
             <Bar dataKey="One-time upfront cost" fill="#ffffff" stroke="#9aa0a3"
               strokeWidth={1.5} strokeDasharray="4 3" radius={[3, 3, 0, 0]} />
@@ -118,9 +122,14 @@ export default function ProgramExplorer({ data }) {
         <p className="sub">{p.model}. {p.evidence}. <i>{p.source}</i></p>
         <div className="meta-row">
           <div className="kpi"><div className="v">{fmtUSD(p.cost)}</div><div className="l">Upfront cost</div></div>
-          <div className="kpi"><div className="v">+{fmtUSD(p.gain)}/yr</div><div className="l">Published gain</div></div>
-          <div className="kpi"><div className="v">+{fmtUSD(p.estimate)}/yr</div><div className="l">Twins estimate (sim.)</div></div>
+          <div className="kpi"><div className="v">+{fmtUSD(p.gain)}/yr</div><div className="l">Published gain (ground truth)</div></div>
+          <div className="kpi"><div className="v">+{fmtUSD(p.estimate)}/yr</div><div className="l">Recovered by twin matching</div></div>
         </div>
+        <p className="sub" style={{ margin: '10px 0 0' }}>
+          The published gain comes from the public evidence and is built into the
+          simulation as the true effect. The second number is what digital-twins matching
+          recovers from that simulated population; the close agreement is the point.
+        </p>
         {hasRct && (
           <div style={{ marginTop: 10 }}>
             <div className="seg">
@@ -162,15 +171,18 @@ export default function ProgramExplorer({ data }) {
         <div className="card">
           <h3>{hasRct ? 'Value added, matching vs. randomized trial estimates' : 'Value added as the difference between participants and twins'}</h3>
           <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={valueAdded} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
+            <ComposedChart data={valueAdded} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
               <XAxis dataKey="year" type="number" domain={['dataMin', 'dataMax']}
                 tickCount={11} tick={{ fontSize: 12 }} />
               <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
-              <Tooltip formatter={(v) => fmtUSD(v)} />
+              <Tooltip formatter={(v) => (Array.isArray(v) ? `${fmtUSD(v[0])} to ${fmtUSD(v[1])}` : fmtUSD(v))} />
               <Legend wrapperStyle={{ fontSize: 13 }} />
               <ReferenceArea {...enrollBandProps(startYear)} />
               <ReferenceLine y={0} stroke="#c9cdce" />
+              <Area dataKey="ci" name="95% confidence interval" fill={COLORS.diff}
+                fillOpacity={0.14} stroke="none" activeDot={false}
+                legendType="rect" />
               <Line dataKey="Digital-twins estimate" stroke={COLORS.diff} strokeWidth={2.4} dot={{ r: 2.5 }} />
               {hasRct && (
                 <Line dataKey="RCT estimate" stroke={COLORS.truth} strokeWidth={2}
@@ -178,7 +190,7 @@ export default function ProgramExplorer({ data }) {
               )}
               <Line dataKey="True effect (calibration)" stroke="#b2b5b7" strokeWidth={1.6}
                 strokeDasharray="2 4" dot={false} />
-            </LineChart>
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
 
@@ -214,6 +226,14 @@ export default function ProgramExplorer({ data }) {
                 <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} domain={[0, 16000]} />
                 <Tooltip formatter={(v) => fmtUSD(v)} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
+                {sites.flatMap(({ site, pts }, i) =>
+                  pts.map((pt) => (
+                    <ReferenceLine key={`${site}-${pt.x}-err`} ifOverflow="extendDomain"
+                      segment={[{ x: pt.x, y: pt.y - pt.err }, { x: pt.x, y: pt.y + pt.err }]}
+                      stroke={i === 0 ? COLORS.treat : COLORS.truth} strokeWidth={1.6}
+                      strokeOpacity={0.55} />
+                  )),
+                )}
                 {sites.map(({ site, pts }, i) => (
                   <Scatter key={site} name={site} data={pts} dataKey="y"
                     fill={i === 0 ? COLORS.treat : COLORS.truth} />

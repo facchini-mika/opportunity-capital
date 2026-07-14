@@ -43,9 +43,12 @@ export default function Methods() {
           a randomized trial is simulated as well (applicants drawn through the same
           enrollment process, then randomized), so the dashboard can compare matching
           estimates against an experimental benchmark just as the original validation
-          does. Because the true effect is known by construction, the Digital Twin Lab can
-          show both that matching recovers it under selection-on-observables and how
-          estimates become biased once unobserved confounding is switched on.
+          does. Because the true effect is known by construction, the dashboard can show
+          that matching recovers it, and every estimate is drawn with its uncertainty.
+          Shaded bands are 95% confidence intervals computed from the variation across
+          participants in the simulated population; error bars on the site-level chart
+          assume cohorts of roughly 150 participants; the band around a single
+          participant&apos;s twin average reflects the spread across their three twins.
         </p>
 
         <h2>Calculator conventions</h2>
