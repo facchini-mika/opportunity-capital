@@ -24,6 +24,7 @@ N_VENTILES = 20
 
 N_POP = 40_000
 N_PARTICIPANTS = 700
+N_EVAL = 150       # realistic single-program evaluation cohort (for the CI band)
 K_TWINS = 3
 PRE_YEARS = 4   # years of pre-period shown
 POST_YEARS = 6  # years of post-period shown
@@ -130,7 +131,8 @@ def run_program(pop, years, gain, dip, conf=0.0, n_part=N_PARTICIPANTS,
     # Per-participant difference paths give the sampling uncertainty
     diffs = paths_treated[kept] - twin_paths
     diff = diffs.mean(0)
-    diff_se = diffs.std(0, ddof=1) / np.sqrt(len(kept))
+    diff_sd = diffs.std(0, ddof=1)          # spread across participants
+    diff_se = diff_sd / np.sqrt(len(kept))  # SE of the pooled mean
     # Spread of an individual counterfactual around their own twin average,
     # i.e. the 95% prediction band shown in the Twin Lab
     dev_sd = (diffs - effect[None, :]).std(0, ddof=1)
@@ -139,8 +141,8 @@ def run_program(pop, years, gain, dip, conf=0.0, n_part=N_PARTICIPANTS,
     # Std of per-participant steady-state effects, for cohort-size CI scaling
     post_sd = float(diffs[:, post:].mean(1).std(ddof=1))
     out = dict(treat=treat_mean, twins=twin_mean, diff=diff, diff_se=diff_se,
-               dev_sd=dev_sd, post_sd=post_sd, effect=effect, estimate=est,
-               participants=kept, twin_idx=twins, paths=paths_treated)
+               diff_sd=diff_sd, dev_sd=dev_sd, post_sd=post_sd, effect=effect,
+               estimate=est, participants=kept, twin_idx=twins, paths=paths_treated)
     if rct:
         rct_mean = paths[rct_control].mean(0)
         treat_all_mean = paths_treated[participants].mean(0)
@@ -167,14 +169,14 @@ def build_evaluated_trajectories(pop, years):
             "years": cal_years, "eventTime": years,
             "treatment": r(res["treat"]), "twins": r(res["twins"]),
             "valueAdded": r(res["diff"]), "trueEffect": r(res["effect"]),
-            # 95% confidence interval of the estimated value added
-            "valueAddedLo": r(res["diff"] - 1.96 * res["diff_se"]),
-            "valueAddedHi": r(res["diff"] + 1.96 * res["diff_se"]),
-            # Half-width of a 95% CI for site-level cohorts of ~150 participants
-            "siteErr": round(1.96 * res["post_sd"] / np.sqrt(150)),
+            # 95% confidence interval for a realistic single-program evaluation
+            # cohort (N_EVAL participants), not the full pooled simulation, whose
+            # ~700-worker precision would collapse the band to a hairline.
+            "valueAddedLo": r(res["diff"] - 1.96 * res["diff_sd"] / np.sqrt(N_EVAL)),
+            "valueAddedHi": r(res["diff"] + 1.96 * res["diff_sd"] / np.sqrt(N_EVAL)),
             "estimate": round(res["estimate"]),
-            # Half-width of the 95% CI around the steady-state estimate
-            "estimateCI": round(1.96 * res["post_sd"] / np.sqrt(len(res["participants"]))),
+            # Half-width of that 95% CI around the steady-state estimate
+            "estimateCI": round(1.96 * res["post_sd"] / np.sqrt(N_EVAL)),
             "rctControl": r(res["rct_control"]) if has_rct else None,
             "rctEffect": r(res["rct_diff"]) if has_rct else None,
             "vintages": ({str(k): v for k, v in meta["vintages"].items()}
