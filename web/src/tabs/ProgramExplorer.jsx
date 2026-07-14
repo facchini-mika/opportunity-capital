@@ -187,8 +187,8 @@ export default function ProgramExplorer({ data }) {
               <ReferenceArea {...enrollBandProps(startYear)} />
               <ReferenceLine y={0} stroke="#c9cdce" />
               <Area dataKey="ci" name="95% confidence interval" fill={COLORS.diff}
-                fillOpacity={0.14} stroke="none" activeDot={false}
-                legendType="rect" />
+                fillOpacity={0.3} stroke={COLORS.diff} strokeOpacity={0.5}
+                strokeWidth={1} activeDot={false} legendType="rect" />
               <Line dataKey="Digital-twins estimate" stroke={COLORS.diff} strokeWidth={2.4} dot={{ r: 2.5 }} />
               {hasRct && (
                 <Line dataKey="RCT estimate" stroke={COLORS.truth} strokeWidth={2}

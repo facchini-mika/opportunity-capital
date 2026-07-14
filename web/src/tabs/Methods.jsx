@@ -45,8 +45,10 @@ export default function Methods() {
           estimates against an experimental benchmark just as the original validation
           does. Because the true effect is known by construction, the dashboard can show
           that matching recovers it, and the estimates carry their uncertainty. The
-          shaded band on the value-added chart is a 95% confidence interval computed from
-          the variation across participants in the simulated population. The band in the
+          shaded band on the value-added chart is a 95% confidence interval sized for a
+          realistic single-program evaluation cohort (about 150 participants) rather than
+          the full pooled population, whose precision would collapse the band to a
+          hairline. The band in the
           Twin Lab is a 95% prediction interval for where an individual counterfactual
           lies around their own twin average. The remaining simulation errors of the
           recovered program estimates sit inside their confidence intervals and are not
