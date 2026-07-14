@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import LockScreen, { isUnlocked } from './LockScreen.jsx'
 import Overview from './tabs/Overview.jsx'
 import ProgramExplorer from './tabs/ProgramExplorer.jsx'
 import TwinLab from './tabs/TwinLab.jsx'
@@ -14,17 +15,21 @@ const TABS = [
 ]
 
 export default function App() {
+  const [unlocked, setUnlocked] = useState(isUnlocked)
   const [tab, setTab] = useState('overview')
   const [data, setData] = useState(null)
 
   useEffect(() => {
+    if (!unlocked) return
     Promise.all(
       ['programs', 'twinlab', 'presets', 'fading'].map((f) =>
         fetch(`/data/${f}.json`).then((r) => r.json()),
       ),
     ).then(([programs, twinlab, presets, fading]) =>
       setData({ programs, twinlab, presets, fading }))
-  }, [])
+  }, [unlocked])
+
+  if (!unlocked) return <LockScreen onUnlock={() => setUnlocked(true)} />
 
   return (
     <>
