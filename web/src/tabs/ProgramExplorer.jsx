@@ -60,7 +60,7 @@ export default function ProgramExplorer({ data }) {
 
   const sites = p.sites
     ? Object.entries(p.sites).map(([site, d]) => {
-        const pts = Object.entries(d).map(([y, v]) => ({ x: Number(y), y: v, err: p.siteErr }))
+        const pts = Object.entries(d).map(([y, v]) => ({ x: Number(y), y: v }))
         const fit = fitLine(pts)
         return { site, pts, trend: pts.map(({ x }) => ({ x, y: Math.round(fit(x)) })) }
       })
@@ -71,7 +71,7 @@ export default function ProgramExplorer({ data }) {
       <p className="note">
         Program names are real and come from the Workforce Almanac (via Harvard EC50). Impact detail
         is available only for the four programs with public evaluations; their earnings
-        trajectories are <b>simulated illustrations calibrated to published estimates</b>.
+        trajectories are simulated illustrations calibrated to published estimates.
         See Methods &amp; About for details.
       </p>
 
@@ -124,11 +124,17 @@ export default function ProgramExplorer({ data }) {
           <div className="kpi"><div className="v">{fmtUSD(p.cost)}</div><div className="l">Upfront cost</div></div>
           <div className="kpi"><div className="v">+{fmtUSD(p.gain)}/yr</div><div className="l">Published gain (ground truth)</div></div>
           <div className="kpi"><div className="v">+{fmtUSD(p.estimate)}/yr</div><div className="l">Recovered by twin matching</div></div>
+          <div className="kpi">
+            <div className="v">{p.estimate - p.gain >= 0 ? '+' : '−'}{fmtUSD(Math.abs(p.estimate - p.gain))}/yr</div>
+            <div className="l">Simulation error</div>
+          </div>
         </div>
         <p className="sub" style={{ margin: '10px 0 0' }}>
           The published gain comes from the public evidence and is built into the
-          simulation as the true effect. The second number is what digital-twins matching
-          recovers from that simulated population; the close agreement is the point.
+          simulation as the true effect. Twin matching recovers it up to a simulation
+          error of {fmtUSD(Math.abs(p.estimate - p.gain))}/yr, which lies inside the 95%
+          confidence interval of ±{fmtUSD(p.estimateCI)} and is not statistically
+          significant.
         </p>
         {hasRct && (
           <div style={{ marginTop: 10 }}>
@@ -226,14 +232,6 @@ export default function ProgramExplorer({ data }) {
                 <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} domain={[0, 16000]} />
                 <Tooltip formatter={(v) => fmtUSD(v)} />
                 <Legend wrapperStyle={{ fontSize: 13 }} />
-                {sites.flatMap(({ site, pts }, i) =>
-                  pts.map((pt) => (
-                    <ReferenceLine key={`${site}-${pt.x}-err`} ifOverflow="extendDomain"
-                      segment={[{ x: pt.x, y: pt.y - pt.err }, { x: pt.x, y: pt.y + pt.err }]}
-                      stroke={i === 0 ? COLORS.treat : COLORS.truth} strokeWidth={1.6}
-                      strokeOpacity={0.55} />
-                  )),
-                )}
                 {sites.map(({ site, pts }, i) => (
                   <Scatter key={site} name={site} data={pts} dataKey="y"
                     fill={i === 0 ? COLORS.treat : COLORS.truth} />
