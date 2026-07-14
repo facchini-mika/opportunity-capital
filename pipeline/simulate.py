@@ -213,18 +213,18 @@ def main():
     res = run_program(pop, years, gain=9_000, dip=-4_000)
     paths = res["paths"]
     # Show participants who match their twins closely before the program (every
-    # pre-program year inside the confidence band) and then rise clearly above it
-    # afterwards, so the program effect is visible for the individual: in most
-    # post-program years their earnings sit above the upper band edge. The band
-    # is the 95% CI of the twin-average counterfactual estimate (the individual
-    # prediction spread, tightened by averaging K twins), not a single-draw PI.
-    band = 1.96 * res["dev_sd"] / np.sqrt(K_TWINS)
+    # pre-program year inside the confidence band) and then clear it in EVERY
+    # post-program year, so the effect is unmistakable for each individual shown.
+    # The band is a tight 95% confidence interval for the twin-average estimate
+    # of the counterfactual (the K-twin mean pins it down far more tightly than a
+    # single draw would).
+    band = 1.96 * res["dev_sd"] / 2
     twin_avg = paths[res["twin_idx"].reshape(-1)].reshape(len(res["participants"]), K_TWINS, -1).mean(1)
     dev = res["paths"][res["participants"]] - twin_avg
     pre_matched = (np.abs(dev[:, :PRE_YEARS]) <= band[None, :PRE_YEARS]).all(1)
     post = years.index(1)  # first post-program year (program-year dip excluded)
-    above = (dev[:, post:] > band[None, post:]).sum(1)
-    eligible = np.where(pre_matched & (above >= 4))[0]
+    clears_band = (dev[:, post:] - band[None, post:] > 500).all(1)
+    eligible = np.where(pre_matched & clears_band)[0]
 
     examples = []
     for j in RNG.choice(eligible, 6, replace=False):
