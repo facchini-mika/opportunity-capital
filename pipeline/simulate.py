@@ -212,15 +212,17 @@ def main():
     # Twin examples need consistent paths: rebuild simply
     res = run_program(pop, years, gain=9_000, dip=-4_000)
     paths = res["paths"]
-    # Show participants whose realized (treated) path lies inside the 95%
-    # prediction band in every pre-program year and in all but at most one
-    # post-program year. For a single individual the program effect is swamped
-    # by idiosyncratic variation, so the trajectory stays largely inside the
-    # band; the effect only emerges across the whole cohort (value-added chart).
+    # Show participants who match their twins closely before the program (every
+    # pre-program year inside the 95% prediction band) and then rise clearly
+    # above it afterwards, so the program effect is visible for the individual:
+    # in most post-program years their earnings sit above the upper band edge.
     band = 1.96 * res["dev_sd"]
     twin_avg = paths[res["twin_idx"].reshape(-1)].reshape(len(res["participants"]), K_TWINS, -1).mean(1)
-    inside = np.abs(res["paths"][res["participants"]] - twin_avg) <= band[None, :]
-    eligible = np.where(inside[:, :PRE_YEARS].all(1) & (inside.sum(1) >= len(years) - 1))[0]
+    dev = res["paths"][res["participants"]] - twin_avg
+    pre_matched = (np.abs(dev[:, :PRE_YEARS]) <= band[None, :PRE_YEARS]).all(1)
+    post = years.index(1)  # first post-program year (program-year dip excluded)
+    above = (dev[:, post:] > band[None, post:]).sum(1)
+    eligible = np.where(pre_matched & (above >= 4))[0]
 
     examples = []
     for j in RNG.choice(eligible, 6, replace=False):
