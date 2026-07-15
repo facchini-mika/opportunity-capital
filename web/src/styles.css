@@ -73,12 +73,13 @@ h1, h2, h3 { font-family: 'Lora', Georgia, serif; }
 /* ---------- about ---------- */
 .about-row { display: flex; gap: 22px; align-items: flex-start; }
 .about-photo {
-  width: 168px; height: 224px; object-fit: cover; object-position: center 30%;
+  width: 138px; height: 184px; object-fit: cover; object-position: center 30%;
   border-radius: 10px; border: 1px solid var(--border); flex: none;
+  transform: scaleX(-1);
 }
 @media (max-width: 640px) {
   .about-row { flex-direction: column; }
-  .about-photo { width: 150px; height: 200px; }
+  .about-photo { width: 124px; height: 165px; }
 }
 
 /* ---------- info dot ---------- */
@@ -232,7 +233,6 @@ table.twin-table tr.hl td { background: var(--teal-light); font-weight: 600; }
 .result-cell .v { font-size: 19px; font-weight: 700; color: var(--ink); }
 
 /* ---------- methods ---------- */
-.methods { max-width: 780px; }
-.methods h2 { font-size: 18px; color: var(--ink); margin: 22px 0 6px; }
+.methods h2 { font-size: 18px; color: var(--ink); margin: 0 0 8px; }
 .methods p, .methods li { font-size: 14.5px; color: #3d3f40; }
 .methods a { color: var(--teal-dark); }
