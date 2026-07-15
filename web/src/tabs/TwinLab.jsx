@@ -146,11 +146,11 @@ export default function TwinLab({ data }) {
               <ComposedChart data={series} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
                 <XAxis dataKey="year" type="number" domain={['dataMin', 'dataMax']}
-                  tickCount={11} tick={{ fontSize: 12 }}
-                  label={{ value: 'years relative to program', fontSize: 11.5, position: 'insideBottom', offset: -2 }} />
+                  tickCount={11} tick={{ fontSize: 12 }} height={52}
+                  label={{ value: 'years relative to program', fontSize: 11.5, position: 'insideBottom', offset: 8 }} />
                 <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} domain={['auto', 'auto']} />
                 <Tooltip formatter={(v) => (Array.isArray(v) ? `${fmtUSD(v[0])} to ${fmtUSD(v[1])}` : fmtUSD(v))} />
-                <Legend wrapperStyle={{ fontSize: 13 }} />
+                <Legend wrapperStyle={{ fontSize: 13, paddingTop: 10 }} />
                 <ReferenceArea x1={-0.5} x2={0.5} fill="#e8e8e8" fillOpacity={0.7}
                   label={{ value: 'program year', fontSize: 10.5, fill: '#9aa0a3', position: 'insideTop' }} />
                 <Area dataKey="ci" name="95% confidence interval" fill="#1f4e6e"
