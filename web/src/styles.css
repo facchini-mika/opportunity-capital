@@ -70,6 +70,17 @@ h1, h2, h3 { font-family: 'Lora', Georgia, serif; }
   margin: 0 0 16px;
 }
 
+/* ---------- about ---------- */
+.about-row { display: flex; gap: 22px; align-items: flex-start; }
+.about-photo {
+  width: 168px; height: 224px; object-fit: cover; object-position: center 30%;
+  border-radius: 10px; border: 1px solid var(--border); flex: none;
+}
+@media (max-width: 640px) {
+  .about-row { flex-direction: column; }
+  .about-photo { width: 150px; height: 200px; }
+}
+
 /* ---------- info dot ---------- */
 .info-wrap { position: relative; display: inline-flex; vertical-align: middle; margin-left: 7px; }
 .info-dot {

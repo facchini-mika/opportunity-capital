@@ -10,8 +10,8 @@ const COLORS = { treat: '#168376', twins: '#1f4e6e', diff: '#7b4fa6', truth: '#f
 
 // Descriptions drawn from Chetty's Opportunity Capital presentation transcript
 // (program name and site labels corrected from the transcript's mishearings).
-const COHORT_INFO = `Matching gives a real-time read on effectiveness as conditions change. A randomized trial covers only one cohort: for Year Up, the 2014 participants, whose earnings rose by about $9,000 per year. Because matching needs no trial, we can estimate the gain year after year. The 2008 cohort gained roughly $3,000 per year, and effectiveness rose steadily to about $12,000 per year by 2018, even better than the 2014 trial. That is evidence of learning by doing: the program getting more effective over time, which we can measure only because we are not relying on the randomized trial alone.`
-const SITE_INFO = `The same returns can be broken down by the city where a program operates. In some sites (Site A) the program becomes steadily more effective over time, just as at the national level. In others (Site B) it flatlines, with no significant gains in earnings and some recent years producing only small impacts. This is useful information: the provider can ask what is different between Site B and Site A and retool the weaker site, creating an innovation feedback loop like the one in the private sector.`
+const COHORT_INFO = `Because matching needs no trial, effectiveness can be estimated year after year, not just for the 2014 trial cohort. Year Up's measured gain rose from about $3,000 per year for the 2008 cohort to about $12,000 by 2018, evidence of the program getting better over time.`
+const SITE_INFO = `The same returns can be broken down by city. In some sites (Site A) the program keeps getting more effective; in others (Site B) it flatlines. That shows a provider where to look and what to retool, an innovation feedback loop like the private sector's.`
 
 function InfoDot({ text }) {
   const [open, setOpen] = useState(false)

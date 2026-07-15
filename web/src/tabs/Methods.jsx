@@ -83,19 +83,27 @@ export default function Methods() {
         </p>
 
         <h2>About</h2>
-        <p>
-          Built by <b>Mika Facchini</b>, Computer Science &amp; Business Administration
-          student (Munich University of Applied Sciences, class rank 1/82) and Spring 2026
-          visiting student at Harvard, where EC50 (<i>Big Data for Economic and Social
-          Problems</i>) introduced me to this research agenda. I built this dashboard to
-          understand the Opportunity Markets model end-to-end by simulating the matching
-          method, stress-testing when it breaks, and working through the financing
-          arithmetic. Python (NumPy) pipeline + React frontend; fully reproducible.
-        </p>
-        <p>
-          <a href="mailto:mika@facchini.de">mika@facchini.de</a>{'  '}
-          <a href="https://github.com/facchini-mika/opportunity-capital-explorer" target="_blank" rel="noreferrer">GitHub repository</a>
-        </p>
+        <div className="about-row">
+          <img className="about-photo" src="/mika.jpg" alt="Mika Facchini"
+            onError={(e) => { e.currentTarget.style.display = 'none' }} />
+          <div>
+            <p style={{ marginTop: 0 }}>
+              Built by <b>Mika Facchini</b>, Computer Science &amp; Business Administration
+              student (Munich University of Applied Sciences, class rank 1/82) and Spring 2026
+              visiting student at Harvard, where EC50 (<i>Big Data for Economic and Social
+              Problems</i>) introduced me to this research agenda. I built this dashboard to
+              understand the Opportunity Markets model end-to-end by simulating the matching
+              method. I care deeply about these questions, measuring which programs create
+              economic mobility and financing the ones that work, and have already submitted
+              my job application to Opportunity Insights. Python (NumPy) pipeline + React
+              frontend; fully reproducible.
+            </p>
+            <p style={{ marginBottom: 0 }}>
+              <a href="mailto:mika@facchini.de">mika@facchini.de</a>{'  '}
+              <a href="https://github.com/facchini-mika/opportunity-capital-explorer" target="_blank" rel="noreferrer">GitHub repository</a>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   )
