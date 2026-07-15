@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import LockScreen, { isUnlocked } from './LockScreen.jsx'
 import Overview from './tabs/Overview.jsx'
 import ProgramExplorer from './tabs/ProgramExplorer.jsx'
@@ -66,6 +67,7 @@ export default function App() {
           </>
         )}
       </div>
+      <Analytics />
     </>
   )
 }
