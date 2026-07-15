@@ -96,7 +96,8 @@ const HCOL = 392 // annotation column, right of the plot
 
 // A participant's earnings against their matched digital twin, drawn left to
 // right as the visitor scrolls: the lines coincide before training, dip in the
-// training year, then fan out into the +$9,000 wedge. Real Year Up series.
+// training year, then fan out into the +$9,000 wedge. Simulated Year Up series
+// calibrated to the published estimates; the annotated figures are as published.
 function TwinDivergenceHero({ p, program }) {
   const { eventTime: et, treatment, twins } = program
   const tMin = et[0], tMax = et[et.length - 1]
