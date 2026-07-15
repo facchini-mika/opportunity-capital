@@ -195,8 +195,8 @@ function MechanismFigure() {
       <text x="822" y="222" {...back} transform="rotate(90 822 222)">higher taxes paid</text>
 
       <path d="M 280 318 L 100 318 L 100 138" fill="none" stroke="#f2a33c" strokeWidth="2" markerEnd="url(#arrOrange)" />
-      <text x="190" y="300" {...back}>dividend paid from</text>
-      <text x="190" y="316" {...back}>new tax revenue</text>
+      <text x="190" y="288" {...back}>dividend paid from</text>
+      <text x="190" y="304" {...back}>new tax revenue</text>
     </svg>
   )
 }

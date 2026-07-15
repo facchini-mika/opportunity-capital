@@ -133,11 +133,11 @@ export default function Calculator({ presets }) {
           <ResponsiveContainer width="100%" height={230}>
             <ComposedChart data={result.chart} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
-              <XAxis dataKey="year" tick={{ fontSize: 12 }}
-                label={{ value: 'year', fontSize: 11.5, position: 'insideBottom', offset: -2 }} />
+              <XAxis dataKey="year" tick={{ fontSize: 12 }} height={52}
+                label={{ value: 'year', fontSize: 11.5, position: 'insideBottom', offset: 8 }} />
               <YAxis tickFormatter={fmtUSDk} tick={{ fontSize: 12 }} />
               <Tooltip formatter={(v) => fmtUSD(v)} />
-              <Legend wrapperStyle={{ fontSize: 13 }} />
+              <Legend wrapperStyle={{ fontSize: 13, paddingTop: 10 }} />
               <ReferenceLine y={0} stroke="#c9cdce" />
               <Bar dataKey="Cash flow" fill="#168376" radius={[2, 2, 0, 0]} />
               <Line dataKey="Cumulative" stroke="#f2a33c" strokeWidth={2.2} dot={false} />
