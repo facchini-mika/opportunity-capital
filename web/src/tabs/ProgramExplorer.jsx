@@ -8,6 +8,24 @@ import { fmtUSD, fmtUSDk } from '../lib/finance.js'
 
 const COLORS = { treat: '#168376', twins: '#1f4e6e', diff: '#7b4fa6', truth: '#f2a33c', control: '#f2a33c' }
 
+// Descriptions drawn from Chetty's Opportunity Capital presentation transcript
+// (program name and site labels corrected from the transcript's mishearings).
+const COHORT_INFO = `Because matching needs no trial, effectiveness can be estimated year after year, not just for the 2014 trial cohort. Year Up's measured gain rose from about $3,000 per year for the 2008 cohort to about $12,000 by 2018, evidence of the program getting better over time.`
+const SITE_INFO = `The same returns can be broken down by city. In some sites (Site A) the program keeps getting more effective; in others (Site B) it flatlines. That shows a provider where to look and what to retool, an innovation feedback loop like the private sector's.`
+
+function InfoDot({ text }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <span className="info-wrap">
+      <button type="button" className="info-dot" aria-label="More information"
+        aria-expanded={open} onClick={() => setOpen((o) => !o)} onBlur={() => setOpen(false)}>
+        i
+      </button>
+      <span className={`info-pop ${open ? 'open' : ''}`} role="tooltip">{text}</span>
+    </span>
+  )
+}
+
 function fitLine(points) {
   const n = points.length
   const mx = points.reduce((s, p) => s + p.x, 0) / n
@@ -202,7 +220,7 @@ export default function ProgramExplorer({ data }) {
 
         {vintages && (
           <div className="card">
-            <h3>Impact by cohort of enrollment, measured in real time</h3>
+            <h3>Impact by cohort of enrollment, measured in real time<InfoDot text={COHORT_INFO} /></h3>
             <ResponsiveContainer width="100%" height={240}>
               <ScatterChart margin={{ top: 8, right: 16, left: 8, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
@@ -223,7 +241,7 @@ export default function ProgramExplorer({ data }) {
 
         {sites && (
           <div className="card">
-            <h3>One site improves while another flatlines</h3>
+            <h3>One site improves while another flatlines<InfoDot text={SITE_INFO} /></h3>
             <ResponsiveContainer width="100%" height={240}>
               <ComposedChart margin={{ top: 8, right: 16, left: 8, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eceff0" />
