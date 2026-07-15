@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
 } from 'recharts'
+
+const SANS = "'Source Sans 3', sans-serif"
 
 const SECTIONS = [
   {
@@ -39,86 +41,203 @@ const BENEFITS = [
   ['State economies', 'Greater mobility and growth'],
 ]
 
-function useScrollProgress(maxRange = 150) {
+function useMediaQuery(query) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const onChange = () => setMatch(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [query])
+  return match
+}
+
+// The hero draws over this much scroll. Short on purpose: it has to finish
+// while the card is still fully in view, since nothing pins it there.
+const DRAW_RANGE = 200
+
+// 0 → 1 over the first stretch of scroll. Returns a flat 1 when the animation
+// is off, so the figure still reads.
+function useDrawProgress(enabled) {
   const [p, setP] = useState(0)
   useEffect(() => {
-    const onScroll = () => {
-      // Finish within the first sliver of scroll room, so the staircase is
-      // fully assembled while the hero is still in view.
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight
-      const range = Math.max(70, Math.min(maxRange, scrollable * 0.1))
-      setP(Math.max(0, Math.min(1, window.scrollY / range)))
+    if (!enabled) {
+      setP(1)
+      return undefined
     }
-    onScroll()
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      // On a window too tall to offer the full range of scroll, the figure
+      // would never finish drawing; show it done instead.
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      if (scrollable < DRAW_RANGE) { setP(1); return }
+      setP(Math.max(0, Math.min(1, window.scrollY / DRAW_RANGE)))
+    }
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    measure()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
     return () => {
+      if (raf) cancelAnimationFrame(raf)
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
-  }, [maxRange])
+  }, [enabled])
   return p
 }
 
-// Staircase of building blocks (a nod to the presentation's title slide).
-// Blocks assemble and the arrow climbs as the visitor scrolls.
-function StaircaseHero() {
-  const p = useScrollProgress()
+// Hero chart geometry, in viewBox units.
+const HW = 560, HH = 340
+const HX0 = 56, HX1 = 380, HY0 = 52, HY1 = 268
+const HVMIN = 18000, HVMAX = 44000
+const HCOL = 392 // annotation column, right of the plot
 
-  const cols = [1, 2, 3, 4]
-  const blockW = 96
-  const blockH = 52
-  const gap = 7
-  const baseY = 310
-  const blocks = []
-  cols.forEach((height, c) => {
-    for (let b = 0; b < height; b++) {
-      blocks.push({ x: 24 + c * (blockW + 14), y: baseY - (b + 1) * (blockH + gap) + gap, c, b, top: b === height - 1 })
+// A participant's earnings against their matched digital twin, drawn left to
+// right as the visitor scrolls: the lines coincide before training, dip in the
+// training year, then fan out into the +$9,000 wedge. Real Year Up series.
+function TwinDivergenceHero({ p, program }) {
+  const { eventTime: et, treatment, twins } = program
+  const tMin = et[0], tMax = et[et.length - 1]
+  const x = (t) => HX0 + ((t - tMin) / (tMax - tMin)) * (HX1 - HX0)
+  const y = (v) => HY1 - ((v - HVMIN) / (HVMAX - HVMIN)) * (HY1 - HY0)
+
+  // Where the participant overtakes the twin. The orange and teal areas meet
+  // here, so neither has to twist across the other line.
+  const cross = useMemo(() => {
+    for (let i = 0; i < et.length - 1; i++) {
+      const d0 = treatment[i] - twins[i]
+      const d1 = treatment[i + 1] - twins[i + 1]
+      if (d0 < 0 && d1 >= 0) {
+        const f = d0 / (d0 - d1)
+        return {
+          i: i + 1,
+          t: et[i] + f * (et[i + 1] - et[i]),
+          v: treatment[i] + f * (treatment[i + 1] - treatment[i]),
+        }
+      }
     }
-  })
-  const revealed = 2 + Math.floor(p * (blocks.length - 2 + 0.999))
+    return { i: 0, t: tMin, v: treatment[0] }
+  }, [et, treatment, twins, tMin])
 
-  const labels = [
-    { x: 75, y: 218, at: 0.15, lines: ['$10,000', 'invested per participant'], color: '#c77f14' },
-    { x: 255, y: 100, at: 0.5, lines: ['+$9,000', 'higher earnings every year'], color: '#168376' },
-    { x: 420, y: 30, at: 0.9, lines: ['13.8%', 'return to investors'], color: '#168376' },
-  ]
+  const pts = (arr) => arr.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join(' ')
+  const path = (vals) => `M ${vals.map((v, i) => `${x(et[i]).toFixed(1)} ${y(v).toFixed(1)}`).join(' L ')}`
+  const at = (vals) => vals.map((v, i) => [x(et[i]), y(v)])
+
+  const k = cross.i
+  const dipArea = pts([
+    ...at(twins).slice(0, k),
+    [x(cross.t), y(cross.v)],
+    ...at(treatment).slice(0, k).reverse(),
+  ])
+  const gapArea = pts([
+    [x(cross.t), y(cross.v)],
+    ...at(treatment).slice(k),
+    ...at(twins).slice(k).reverse(),
+  ])
+
+  // Dot riding the leading edge of the participant line while it draws.
+  let lead = null
+  if (p > 0 && p < 1) {
+    const t = tMin + p * (tMax - tMin)
+    const i = Math.max(0, Math.min(et.length - 2, Math.floor(t - tMin)))
+    const f = (t - tMin) - i
+    lead = { x: x(t), y: y(treatment[i] + f * (treatment[i + 1] - treatment[i])) }
+  }
+
+  const reveal = HX0 + p * (HX1 - HX0)
+  const gapTop = y(treatment[treatment.length - 1])
+  const gapBot = y(twins[twins.length - 1])
+  const gapMid = (gapTop + gapBot) / 2
+  const dipX = x(0), dipY = y(treatment[et.indexOf(0)])
+  const fade = (shown) => ({ opacity: shown ? 1 : 0, transition: 'opacity 0.4s' })
+
+  const cap = { fontFamily: SANS, fontSize: 11.5, fill: '#747577' }
+  const head = { fontFamily: SANS, fontSize: 13, fontWeight: 700 }
+  const big = { fontFamily: SANS, fontSize: 19, fontWeight: 750, fill: '#168376' }
+  const tick = { fontFamily: SANS, fontSize: 11, fill: '#b2b5b7', textAnchor: 'middle' }
 
   return (
-    <svg className="mech-svg" viewBox="0 0 500 330" role="img"
-      aria-label="Blocks assembling into a staircase of upward mobility as you scroll">
-      {blocks.map((bl, i) => (
-        <g key={i} style={{ opacity: i < revealed ? 1 : 0, transition: 'opacity 0.4s' }}>
-          <rect x={bl.x} y={bl.y} width={blockW} height={blockH} rx="7"
-            fill="#eef4f3" stroke="#b2b5b7" strokeWidth="1.3" />
-          {bl.top && (
-            <text x={bl.x + blockW / 2} y={bl.y + blockH / 2 + 8} textAnchor="middle"
-              fontSize="24" fontWeight="700" fill="#29b6a4"
-              fontFamily="'Source Sans 3', sans-serif">↗</text>
-          )}
+    <svg className="mech-svg" viewBox={`0 0 ${HW} ${HH}`} role="img"
+      aria-label="A trainee's earnings and their matched digital twin's earnings track each
+        other until training, then diverge to a gap of about $9,000 per year">
+      <defs>
+        <clipPath id="heroReveal">
+          <rect x="0" y="0" width={reveal} height={HH} />
+        </clipPath>
+      </defs>
+
+      {[20000, 30000, 40000].map((v) => (
+        <g key={v}>
+          <line x1={HX0} y1={y(v)} x2={HX1} y2={y(v)} stroke="#eceff0" strokeWidth="1" />
+          <text x={HX0 - 9} y={y(v) + 4} textAnchor="end" {...tick}>${v / 1000}k</text>
         </g>
       ))}
+      <text x="18" y={(HY0 + HY1) / 2} {...tick} fontStyle="italic"
+        transform={`rotate(-90 18 ${(HY0 + HY1) / 2})`}>annual earnings</text>
 
-      <path d="M 30 288 C 170 283, 310 235, 464 70" fill="none" stroke="#168376"
-        strokeWidth="2.6" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - p}
-        style={{ opacity: p > 0.04 ? 1 : 0, transition: 'stroke-dashoffset 0.15s linear, opacity 0.3s' }} />
-      <path d="M 470 63 L 457 71 L 466 82 z" fill="#168376"
-        style={{ opacity: p > 0.97 ? 1 : 0, transition: 'opacity 0.3s' }} />
-
-      {labels.map((l) => (
-        <g key={l.at} style={{ opacity: p >= l.at ? 1 : 0, transition: 'opacity 0.4s' }}>
-          <text x={l.x} y={l.y} textAnchor="middle" fontSize="19" fontWeight="750"
-            fill={l.color} fontFamily="'Source Sans 3', sans-serif">{l.lines[0]}</text>
-          <text x={l.x} y={l.y + 17} textAnchor="middle" fontSize="11.5"
-            fill="#747577" fontFamily="'Source Sans 3', sans-serif">{l.lines[1]}</text>
-        </g>
+      <line x1={HX0} y1={HY1} x2={HX1} y2={HY1} stroke="#b2b5b7" strokeWidth="1" />
+      {[-4, -2, 0, 2, 4, 6].map((t) => (
+        <text key={t} x={x(t)} y={HY1 + 15} {...tick} fontSize="10.5">
+          {t === 0 ? '0' : t > 0 ? `+${t}` : t}
+        </text>
       ))}
-
-      <text x="250" y="326" textAnchor="middle" fontSize="11" fill="#b2b5b7"
-        fontFamily="'Source Sans 3', sans-serif"
-        style={{ opacity: p < 0.05 ? 1 : 0, transition: 'opacity 0.4s' }}>
-        scroll ↓
+      <text x={(HX0 + HX1) / 2} y={HY1 + 31} {...tick} fontSize="10.5" fontStyle="italic">
+        years relative to training
       </text>
+
+      <g style={fade(p >= 0.42)}>
+        <line x1={dipX} y1={HY0 - 4} x2={dipX} y2={HY1} stroke="#b2b5b7"
+          strokeWidth="1" strokeDasharray="3 3" />
+        <text x={dipX} y={HY0 - 10} {...tick} fill="#747577" fontSize="10.5">training</text>
+      </g>
+
+      <g clipPath="url(#heroReveal)">
+        <polygon points={dipArea} fill="#c77f14" fillOpacity="0.28" />
+        <polygon points={gapArea} fill="#29b6a4" fillOpacity="0.20" />
+        <path d={path(twins)} fill="none" stroke="#b2b5b7" strokeWidth="2" strokeDasharray="5 4" />
+        <path d={path(treatment)} fill="none" stroke="#168376" strokeWidth="2.6" />
+      </g>
+      {lead && <circle cx={lead.x} cy={lead.y} r="3.5" fill="#168376" />}
+
+      <g style={fade(p >= 0.28)}>
+        <text x="62" y="92" {...head} fill="#231f20">Matched digital twin</text>
+        <text x="62" y="108" {...cap}>Same earnings history, same</text>
+        <text x="62" y="123" {...cap}>sector, no training. The lines</text>
+        <text x="62" y="138" {...cap}>sit on top of each other.</text>
+        {/* diagonal, so it never reads as a second axis */}
+        <path d="M 104 147 L 126 214" stroke="#b2b5b7" strokeWidth="1" strokeDasharray="2 3" />
+        <circle cx="126" cy="216" r="2" fill="#b2b5b7" />
+      </g>
+
+      <g style={fade(p >= 0.5)}>
+        <circle cx={dipX} cy={dipY} r="3.5" fill="#c77f14" />
+        <path d={`M 222 210 L ${dipX + 8} ${dipY + 2}`} stroke="#c77f14" strokeWidth="1"
+          strokeDasharray="2 3" opacity="0.7" />
+        <text x="228" y="214" {...head} fill="#c77f14">$10,000 invested</text>
+        <text x="228" y="229" {...cap}>per participant, and their</text>
+        <text x="228" y="243" {...cap}>earnings dip while training</text>
+      </g>
+
+      <g style={fade(p >= 0.9)}>
+        <path d={`M ${HCOL - 8} ${gapTop} L ${HCOL - 2} ${gapTop} L ${HCOL - 2} ${gapBot} L ${HCOL - 8} ${gapBot}`}
+          fill="none" stroke="#168376" strokeWidth="1.4" />
+        <text x={HCOL + 6} y={gapMid - 2} {...big}>+$9,000</text>
+        <text x={HCOL + 6} y={gapMid + 14} {...cap}>higher earnings,</text>
+        <text x={HCOL + 6} y={gapMid + 28} {...cap}>every year</text>
+      </g>
+
+      <g style={fade(p >= 0.99)}>
+        <line x1={HCOL + 12} y1="182" x2={HCOL + 12} y2="204" stroke="#b2b5b7" strokeWidth="1" />
+        <path d={`M ${HCOL + 8} 200 L ${HCOL + 12} 207 L ${HCOL + 16} 200 z`} fill="#b2b5b7" />
+        <text x={HCOL + 6} y="228" {...big}>13.8%</text>
+        <text x={HCOL + 6} y="244" {...cap}>return to investors,</text>
+        <text x={HCOL + 6} y="258" {...cap}>paid out of the taxes</text>
+        <text x={HCOL + 6} y="272" {...cap}>on that gain</text>
+      </g>
+
+      <text x={HW / 2} y="334" {...tick} style={fade(p < 0.05)}>scroll ↓</text>
     </svg>
   )
 }
@@ -201,7 +320,16 @@ function MechanismFigure() {
   )
 }
 
-export default function Overview({ fading, onNavigate }) {
+export default function Overview({ fading, programs, onNavigate }) {
+  const yearUp = programs.evaluated['Year Up']
+  // Progress is keyed to page scroll, which only tracks the figure while the
+  // hero sits beside the headline near the top. Once the layout stacks, the
+  // chart is too far down the page for that to hold, so it just starts drawn —
+  // as it does for a visitor who has opted out of motion.
+  const roomy = useMediaQuery('(min-width: 900px)')
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const p = useDrawProgress(roomy && !reduced && !!yearUp)
+
   return (
     <>
       <div className="card hero-card">
@@ -214,7 +342,7 @@ export default function Overview({ fading, onNavigate }) {
               capital scale the ones that work.
             </p>
           </div>
-          <StaircaseHero />
+          {yearUp && <TwinDivergenceHero p={p} program={yearUp} />}
         </div>
       </div>
 

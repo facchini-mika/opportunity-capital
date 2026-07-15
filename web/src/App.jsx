@@ -56,7 +56,9 @@ export default function App() {
           <p style={{ color: 'var(--muted)' }}>Loading data…</p>
         ) : (
           <>
-            {tab === 'overview' && <Overview fading={data.fading} onNavigate={setTab} />}
+            {tab === 'overview' && (
+              <Overview fading={data.fading} programs={data.programs} onNavigate={setTab} />
+            )}
             {tab === 'programs' && <ProgramExplorer data={data.programs} />}
             {tab === 'twins' && <TwinLab data={data.twinlab} />}
             {tab === 'returns' && <Calculator presets={data.presets} />}
