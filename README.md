@@ -7,6 +7,13 @@ extra tax revenue their graduates generate.
 
 **Live dashboard: [opportunity.mikafacchini.com](https://opportunity.mikafacchini.com)**
 
+[![The Digital Twin Lab: a program participant is matched to three non-participants with the same age, sex, race, state and prior earnings. After the program year, the participant's earnings pull away from the twins' average, and the gap is the program's estimated effect.](docs/twin-lab.png)](https://opportunity.mikafacchini.com)
+
+*The Digital Twin Lab. One participant is matched to three "digital twins" with the same
+age, sex, race, state and prior earnings. After the program year, the participant's
+earnings pull away from the twins' average, and that gap estimates what the program
+added.*
+
 > This is an independent student project. It is a companion to Opportunity Insights'
 > *Opportunity Markets* research and is **not affiliated with or endorsed by
 > Opportunity Insights**.
