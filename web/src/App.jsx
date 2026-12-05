@@ -30,7 +30,7 @@ export default function App() {
   return (
     <>
       <div className="header">
-        <h1>Opportunity Capital Explorer</h1>
+        <h1>Opportunity Capital</h1>
         <p>
           Measuring and financing the impact of workforce-training programs, from
           digital-twins matching to investor returns
