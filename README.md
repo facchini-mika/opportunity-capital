@@ -109,6 +109,12 @@ automatically and no Python step is needed at build time.
 Provider logos belong to their respective organizations and are shown only to identify
 the programs discussed.
 
+## License
+
+The code is released under the [MIT License](LICENSE). This does not cover third-party
+material in the repository: the Fading American Dream data table, the provider logos and
+the author photo remain the property of their respective owners.
+
 ## About
 
 Built by **Mika Facchini**, Computer Science & Business Administration student at
